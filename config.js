@@ -8,7 +8,7 @@
    Er den tom (""), er alt dette skjult.
    ================================================================ */
 window.MY_OTHER_SITE = {
-  url:   "",                                     // f.eks. "https://min-kule-side.no"
-  name:  "min andre nettside",                   // navnet som vises på lenkene
-  blurb: "Andre ting jeg lager, finner du her."  // én kort linje
+  url:   "https://glumbis.github.io/Human-Typer-App/",                                     // f.eks. "https://min-kule-side.no"
+  name:  "sjekk ut denne",                   // navnet som vises på lenkene
+  blurb: "Dette programmet skriver realistisk inn for deg"  // én kort linje
 };
