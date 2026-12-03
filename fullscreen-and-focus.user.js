@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Always Fullscreen & Focused (+ Page Monitor)
 // @namespace    https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES
-// @version      4.1
+// @version      4.2
 // @description  FOR BROWSER GAMES ONLY. Makes pages believe the window is fullscreen, focused and visible, keeps games running in the background, and logs what pages check. NEVER use for school tests, exams, quizzes or proctoring.
 // @author       glumbis
 // @homepageURL  https://glumbis.github.io/Fullscreen-and-focus-FOR-GAMES/
@@ -10,9 +10,8 @@
 // @downloadURL  https://raw.githubusercontent.com/glumbis/Fullscreen-and-focus-FOR-GAMES/main/fullscreen-and-focus.user.js
 // @match        *://*/*
 //
-// NOT FOR SCHOOL. This script is for games only. It switches itself off on the
-// school, test and proctoring sites below, but no list can catch everything:
-// never use it for tests, exams, quizzes, proctoring or anything school-monitored.
+// NOT FOR SCHOOL. This script is for games only. Never use it for tests, exams,
+// quizzes, proctoring or anything school-monitored. Turn it off before you do.
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==

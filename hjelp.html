@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hjelp — Fullscreen &amp; Focus</title>
+<meta name="description" content="Svar på vanlige spørsmål om Fullscreen & Focus: slå av, fjerne, feilsøke og hva skriptet gjør.">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23151310'/><text x='50%' y='54%' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='40' fill='%23f4efe6'>F</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<div class="progress-top" data-scrollbar></div>
+<div class="cursor" data-cursor></div>
+
+<a class="topbar mono" data-other hidden data-other-href href="#" target="_blank" rel="noopener" aria-label="Besøk min andre nettside">
+  <span class="inner" data-loop>
+    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
+    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
+    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
+    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
+  </span>
+</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./">Fullscreen <i>&amp;</i> Focus</a>
+    <nav class="mono" aria-label="Hovedmeny">
+      <a class="ulink keep" href="./#installer">Installer</a>
+      <a class="ulink" href="regler.html">Regler</a>
+      <a class="ulink" href="hjelp.html" aria-current="page">Hjelp</a>
+      <a class="pill" data-other hidden data-other-href href="#" target="_blank" rel="noopener">Mer fra meg ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div class="mono">Hjelp</div>
+    <h1>Spørsmål, <em>besvart.</em></h1>
+    <p>Står du fast i installasjonen? Det er nesten alltid bryteren «Tillat brukerskript». Resten finner du her.</p>
+  </div>
+
+  <div class="faq-list">
+    <details class="reveal"><summary><span class="mono">S.01</span><span class="q">Hvordan slår jeg det av en stund?</span><span class="pm"></span></summary>
+      <div class="ans"><div>Trykk på <b>Tampermonkey-ikonet</b> øverst til høyre i nettleseren (er det skjult, trykk på puslebrikke-ikonet først). Slå av <b>Always Fullscreen &amp; Focused</b>, og oppdater siden. Slå det på igjen når du vil.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.02</span><span class="q">Jeg trykket Installer, men ser bare kode.</span><span class="pm"></span></summary>
+      <div class="ans"><div>Da er ikke Tampermonkey installert eller tillatt ennå. Gå gjennom <a href="./#installer">installasjonen</a> på nytt, særlig bryteren. Fortsatt problemer? Lukk og åpne nettleseren, og prøv igjen.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.03</span><span class="q">Siden finner ikke skriptet.</span><span class="pm"></span></summary>
+      <div class="ans"><div>Nesten alltid bryteren <b>Tillat brukerskript</b> (Allow User Scripts). Sjekk at den er på, og oppdater siden. Sjekk også at skriptet er slått på i Tampermonkey-menyen, og at Tampermonkey selv er aktivert.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.04</span><span class="q">En vanlig nettside oppfører seg rart.</span><span class="pm"></span></summary>
+      <div class="ans"><div>Skriptet kjører på alle nettsider, så av og til blir en side forvirret. Slå det av mens du bruker den siden (se S.01). Skjer det ofte, <a href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES/issues" target="_blank" rel="noopener">si fra på GitHub</a>.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.05</span><span class="q">Hvordan fjerner jeg det helt?</span><span class="pm"></span></summary>
+      <div class="ans"><div>Tampermonkey-ikonet → <b>Dashbord</b> (Dashboard) → søppelbøtta ved siden av skriptet. Vil du fjerne Tampermonkey også: høyreklikk på ikonet og velg <b>Fjern</b>.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.06</span><span class="q">Er det trygt? Samler det inn noe?</span><span class="pm"></span></summary>
+      <div class="ans"><div>Det kjører bare i din egen nettleser og <b>sender ingenting noe sted</b>. All koden er offentlig, så du kan <a href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES/blob/main/fullscreen-and-focus.user.js" target="_blank" rel="noopener">lese den selv</a>. Det har en liten «sidemonitor» som bare noterer i nettleserkonsollen din. Ingenting forlater datamaskinen.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.07</span><span class="q">Oppdaterer det seg selv?</span><span class="pm"></span></summary>
+      <div class="ans"><div>Ja. Tampermonkey ser etter nye versjoner av seg selv. Du trenger ikke gjøre noe.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.08</span><span class="q">Kan jeg bruke det til skole hvis jeg er forsiktig?</span><span class="pm"></span></summary>
+      <div class="ans"><div><b>Nei.</b> Ikke til prøver, eksamener, quizer, overvåkede økter eller noe skolen følger med på. Ingen unntak, ikke «bare én gang». Det er for spill. Les <a href="regler.html">reglene</a> igjen hvis du er usikker.</div></div></details>
+    <details class="reveal"><summary><span class="mono">S.09</span><span class="q">For de nysgjerrige: sidemonitoren.</span><span class="pm"></span></summary>
+      <div class="ans"><div>Åpne konsollen (<code>F12</code>) på en hvilken som helst side og prøv <code>pageLog.show()</code>, <code>pageLog.totals()</code>, <code>pageLog.download()</code> eller <code>pageLog.fullscreen()</code> for å se hva siden sjekker. Innstillingene ligger i <code>CONFIG</code>-blokken øverst i skriptet (Tampermonkey-dashbordet → trykk på skriptet for å redigere).</div></div></details>
+  </div>
+
+  <div class="page-end reveal">
+    <a class="btn solid" href="./#installer">Til installasjonen <span class="arr">→</span></a>
+    <a class="btn" href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES/issues" target="_blank" rel="noopener">Si fra på GitHub <span class="arr ne">↗</span></a>
+  </div>
+</main>
+
+<section class="promo" data-other hidden>
+  <div class="wrap">
+    <div class="mono">Mer fra meg</div>
+    <div>
+      <a class="big reveal" data-other-href href="#" target="_blank" rel="noopener"><em data-other-name>min andre nettside</em>&nbsp;<span class="arr">↗</span><svg class="scribble draw" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.4s" pathLength="1" d="M4 16 C120 4 240 22 360 12 S540 8 596 14"/></svg></a>
+      <p data-other-blurb></p>
+      <span class="placeholder-note" data-other-placeholder hidden>Bare synlig på din egen datamaskin: lim inn lenken din i config.js.</span>
+    </div>
+    <svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="huge" aria-hidden="true">Kun <em>spill.</em></p>
+    <div class="row mono">
+      <span>Laget av <a class="ulink" href="https://github.com/glumbis" target="_blank" rel="noopener">glumbis</a></span>
+      <a class="ulink other-foot" data-other hidden data-other-href href="#" target="_blank" rel="noopener">Mer fra meg ↗</a>
+      <a class="ulink" href="./#installer">Installer</a>
+      <a class="ulink" href="regler.html">Regler</a>
+      <a class="ulink" href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES" target="_blank" rel="noopener">Kildekode ↗</a>
+    </div>
+    <p class="fine"><b style="color:var(--paper)">Kun for nettleserspill.</b> Aldri til prøver, eksamener, quizer, overvåkning eller noe skolen følger med på. Leveres som det er, uten garanti. Du er selv ansvarlig for hvordan du bruker det. Ikke tilknyttet Tampermonkey eller noen nettleser.</p>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

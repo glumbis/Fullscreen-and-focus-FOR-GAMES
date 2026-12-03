@@ -14,7 +14,7 @@ Skriptet er **kun laget for nettleserspill**. Du skal **aldri, under noen omsten
 
 - Å omgå overvåkning på prøver er juks, og skolen behandler det sånn.
 - Ikke installer det på skolens datamaskiner eller skolekontoer uten klar tillatelse.
-- Skriptet slår seg selv av på kjente skole- og prøvesider, men ingen liste fanger alt. Det er et sikkerhetsnett, ikke en tillatelse.
+- Skriptet kjører på alle nettsider, også skolesider. Det finnes ingen automatisk sperre. Skal du bruke en skoleside eller ha prøve, slå av skriptet først.
 - Du alene er ansvarlig for hvordan du bruker det. Utvikleren laget det for spill, støtter eller oppfordrer ikke til annen bruk, og tar ikke ansvar for misbruk.
 
 ---
