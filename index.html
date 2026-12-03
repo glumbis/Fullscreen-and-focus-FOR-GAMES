@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fullscreen &amp; Focus — et brukerskript for nettleserspill</title>
+<meta name="description" content="Et lite brukerskript som hindrer nettleserspill i å pause, krympe eller mase når du klikker bort. Kun for spill, aldri for skole.">
+<meta property="og:title" content="Fullscreen & Focus — for nettleserspill">
+<meta property="og:description" content="Spill som ikke pauser når du klikker bort. Installert på rundt ett minutt. Kun for spill.">
+<meta name="theme-color" content="#f4efe6">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23151310'/><text x='50%' y='54%' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-style='italic' font-size='40' fill='%23f4efe6'>F</text></svg>">
+
+<script>
+/* ================================================================
+   DIN ANDRE NETTSIDE: LIM INN LENKEN HER
+   Sett adressen mellom anførselstegnene på "url"-linjen.
+   Er den tom (""), vises ikke lenken på den ekte nettsiden.
+   ================================================================ */
+window.MY_OTHER_SITE = {
+  url:   "",                                    // f.eks. "https://min-kule-side.no"
+  name:  "min andre nettside",                  // vises som den store lenketeksten
+  blurb: "Andre ting jeg lager, finner du her." // én kort linje
+};
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#f4efe6; --paper-2:#ebe4d7; --ink:#151310; --muted:#6f675c; --line:#151310; --soft:#cfc6b8;
+  --red:#e0482a; --red-deep:#b8361c; --blush:#f1cdbd;
+  --serif:"Instrument Serif", "Times New Roman", Georgia, serif;
+  --text:"Newsreader", Georgia, serif;
+  --mono:"DM Mono", ui-monospace, Consolas, monospace;
+  --ease:cubic-bezier(.65,0,.35,1);
+  --out:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,4vw,56px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink); font:400 19px/1.55 var(--text); -webkit-font-smoothing:antialiased; overflow-x:hidden}
+::selection{background:var(--red); color:var(--paper)}
+a{color:inherit}
+b{font-weight:500}
+.mono{font-family:var(--mono); font-size:12.5px; letter-spacing:.06em; text-transform:uppercase}
+kbd{font:400 13px var(--mono); border:1px solid var(--soft); border-bottom-width:2px; border-radius:6px; padding:1px 6px; background:var(--paper)}
+
+/* grain */
+body::after{
+  content:""; position:fixed; inset:-50%; z-index:200; pointer-events:none; opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .9s steps(4) infinite;
+}
+@keyframes grain{0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-1%)} 100%{transform:translate(0,0)}}
+
+.progress-top{position:fixed; top:0; left:0; height:2px; width:100%; background:var(--red); transform-origin:left; transform:scaleX(0); z-index:60}
+.cursor{position:fixed; top:0; left:0; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:#fff; pointer-events:none; z-index:300; mix-blend-mode:difference; transition:width .35s var(--out), height .35s var(--out), margin .35s var(--out); display:none}
+.cursor.big{width:56px; height:56px; margin:-28px 0 0 -28px}
+@media (pointer:fine){ .cursor{display:block} }
+
+/* ---------- Scribbles ---------- */
+.scribble{position:absolute; pointer-events:none; overflow:visible}
+.scribble path{fill:none; stroke:var(--red); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round}
+.draw path{stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset var(--dur,1.1s) var(--ease) var(--d,0s)}
+.in .draw path, .draw.in path{stroke-dashoffset:0}
+.ring path{stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.2s var(--ease) var(--d,0s)}
+.ring.on path{stroke-dashoffset:0}
+.hov path{stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .7s var(--ease)}
+
+.reveal{opacity:0; transform:translateY(36px); transition:opacity 1s var(--out), transform 1.1s var(--out)}
+.reveal.in{opacity:1; transform:none}
+.rule{height:1px; background:var(--line); transform:scaleX(0); transform-origin:left; transition:transform 1.4s var(--ease)}
+.in .rule, .rule.in{transform:scaleX(1)}
+
+/* ---------- Nav ---------- */
+.nav{position:sticky; top:0; z-index:50; display:flex; justify-content:space-between; align-items:center; gap:20px; padding:18px var(--pad); background:color-mix(in srgb,var(--paper) 86%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+.nav::after{content:""; position:absolute; left:var(--pad); right:var(--pad); bottom:0; height:1px; background:var(--line); transform:scaleX(0); transform-origin:left; animation:grow 1.4s .3s var(--ease) forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+.brand{font:400 26px/1 var(--serif); text-decoration:none; letter-spacing:-.01em}
+.brand i{color:var(--red)}
+.nav nav{display:flex; gap:26px; align-items:center}
+.ulink{position:relative; text-decoration:none}
+.ulink::after{content:""; position:absolute; left:0; right:0; bottom:-3px; height:1px; background:currentColor; transform:scaleX(0); transform-origin:right; transition:transform .5s var(--out)}
+.ulink:hover::after{transform:scaleX(1); transform-origin:left}
+.nav .other-link{color:var(--red)}
+
+/* ---------- Buttons ---------- */
+.btn{
+  position:relative; display:inline-flex; align-items:center; justify-content:space-between; gap:14px; overflow:hidden; isolation:isolate;
+  font:400 24px/1 var(--serif); font-style:italic; text-decoration:none; color:var(--ink); cursor:pointer;
+  padding:17px 26px 18px; border:1px solid var(--ink); border-radius:999px; background:transparent;
+  transition:color .5s var(--out), opacity .4s;
+}
+.btn::before{content:""; position:absolute; inset:0; z-index:-1; background:var(--ink); border-radius:inherit; transform:translateY(101%); transition:transform .55s var(--out)}
+.btn:hover{color:var(--paper)}
+.btn:hover::before{transform:none}
+.btn .arr{display:inline-block; font-style:normal; font-family:var(--mono); font-size:16px; transition:transform .5s var(--out)}
+.btn:hover .arr{transform:translateX(5px)}
+.btn:hover .arr.ne{transform:translate(4px,-4px)}
+.btn.solid{background:var(--red); border-color:var(--red); color:var(--paper)}
+.btn.solid::before{background:var(--ink)}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.3; pointer-events:none}
+.textbtn{font:400 12.5px var(--mono); letter-spacing:.06em; text-transform:uppercase; background:none; border:0; padding:4px 0; color:var(--muted); cursor:pointer; position:relative; text-decoration:none}
+.textbtn:hover{color:var(--ink)}
+
+/* ---------- Hero ---------- */
+.hero{padding:clamp(34px,5vw,70px) var(--pad) clamp(60px,8vw,110px)}
+.hero-meta{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; color:var(--muted); margin-bottom:clamp(20px,3.4vw,40px)}
+.display{font:400 clamp(54px,9.6vw,156px)/.9 var(--serif); letter-spacing:-.035em; margin:0}
+.line{display:block; overflow:hidden; padding-bottom:.07em}
+.line > span{display:inline-block; transform:translateY(105%); animation:rise 1.2s var(--out) forwards}
+.line:nth-child(2) > span{animation-delay:.12s}
+@keyframes rise{to{transform:none}}
+.display em{color:var(--red); position:relative; display:inline-block; padding:0 .06em}
+.display em .scribble{left:-5%; top:-6%; width:110%; height:118%}
+.display em .scribble path{stroke-width:3}
+
+.hero-grid{display:grid; grid-template-columns:1fr minmax(340px,540px); gap:clamp(30px,6vw,90px); margin-top:clamp(36px,5vw,70px); align-items:start}
+.lead{font-size:clamp(20px,1.8vw,24px); line-height:1.45; margin:0 0 22px; max-width:30em}
+.lead .gf{position:relative; white-space:nowrap; font-family:var(--serif); font-size:1.15em}
+.lead .gf .scribble{left:0; bottom:-6px; width:100%; height:12px}
+.status{display:inline-flex; align-items:center; gap:10px; position:relative; margin-bottom:clamp(30px,4vw,54px)}
+.status .dot{width:8px; height:8px; border-radius:50%; background:var(--muted)}
+.status.on .dot{background:var(--red); animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,72,42,.55)} 100%{box-shadow:0 0 0 12px rgba(224,72,42,0)}}
+.status .scribble{left:-14px; top:-12px; width:calc(100% + 28px); height:calc(100% + 24px)}
+
+.fig{margin:0; max-width:520px}
+.fig svg{width:100%; height:auto; display:block}
+.fig figcaption{margin-top:12px; color:var(--muted); display:flex; justify-content:space-between}
+.window .frame{fill:none; stroke:var(--ink); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; animation:frame 1.8s .4s var(--ease) forwards}
+@keyframes frame{to{stroke-dashoffset:0}}
+.window .pause, .window .xout, .window .play, .window .corner{fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1}
+.window .pause{stroke:var(--ink); stroke-width:16; animation:pauseA 8s 1.6s infinite}
+.window .xout{stroke:var(--red); stroke-width:3.2; animation:xoutA 8s 1.6s infinite}
+.window .play{stroke:var(--red); stroke-width:3; fill:transparent; animation:playA 8s 1.6s infinite}
+.window .corner{stroke:var(--ink); stroke-width:2.2; animation:cornerA 8s 1.6s infinite}
+@keyframes pauseA{0%{stroke-dashoffset:1; opacity:1} 8%{stroke-dashoffset:0} 40%{opacity:1} 46%,100%{stroke-dashoffset:0; opacity:0}}
+@keyframes xoutA{0%,12%{stroke-dashoffset:1; opacity:1} 26%{stroke-dashoffset:0} 40%{opacity:1} 46%,100%{stroke-dashoffset:0; opacity:0}}
+@keyframes playA{0%,48%{stroke-dashoffset:1; opacity:1; fill:transparent} 62%{stroke-dashoffset:0; fill:transparent} 70%{fill:var(--red)} 92%{opacity:1; fill:var(--red); stroke-dashoffset:0} 100%{opacity:0; stroke-dashoffset:0; fill:var(--red)}}
+@keyframes cornerA{0%,58%{stroke-dashoffset:1; opacity:1} 70%{stroke-dashoffset:0} 92%{opacity:1} 100%{opacity:0; stroke-dashoffset:0}}
+.window .label{font:400 12px var(--mono); letter-spacing:.08em; fill:var(--muted); text-transform:uppercase}
+
+/* ---------- Installer card ---------- */
+.wiz{
+  position:relative; border:1px solid var(--ink); border-radius:30px; background:var(--paper);
+  padding:26px clamp(22px,3vw,38px) 32px; scroll-margin-top:100px;
+  box-shadow:0 40px 70px -40px rgba(21,19,16,.45);
+  animation:wizIn 1.2s .35s var(--out) both;
+}
+@keyframes wizIn{from{opacity:0; transform:translateY(40px) rotate(1.2deg)}}
+.wiz .star{position:absolute; right:-22px; top:-26px; width:58px; height:58px; animation:spin 14s linear infinite}
+.wiz .star path{stroke:var(--red); stroke-width:2.6; stroke-linecap:round; fill:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wiz-top{display:flex; justify-content:space-between; align-items:center; gap:14px; color:var(--muted)}
+.wiz-top select{font:inherit; letter-spacing:inherit; text-transform:inherit; color:var(--ink); background:none; border:0; border-bottom:1px solid var(--muted); padding:2px 18px 2px 0; cursor:pointer; appearance:none; -webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 7px) 55%, calc(100% - 3px) 55%; background-size:4px 4px; background-repeat:no-repeat}
+.wiz-bar{height:1px; background:var(--soft); margin:14px 0 30px; position:relative}
+.wiz-bar span{position:absolute; left:0; top:-1px; height:3px; width:0; background:var(--red); transition:width 1s var(--out)}
+
+.pane{display:none}
+.pane.on{display:block}
+.pane.on > *{animation:paneIn .8s var(--out) both}
+.pane.on > :nth-child(2){animation-delay:.06s} .pane.on > :nth-child(3){animation-delay:.12s} .pane.on > :nth-child(4){animation-delay:.18s} .pane.on > :nth-child(5){animation-delay:.24s} .pane.on > :nth-child(6){animation-delay:.3s}
+@keyframes paneIn{from{opacity:0; transform:translateX(26px)}}
+.pane .k{color:var(--muted); margin-bottom:10px}
+.pane h3{font:400 clamp(42px,4.4vw,64px)/.95 var(--serif); letter-spacing:-.03em; margin:0 0 16px}
+.pane h3 em{color:var(--red)}
+.pane p{margin:0 0 22px; color:#3c3731}
+.pane .hint{font-size:16px; color:var(--muted); border-left:2px solid var(--red); padding:1px 0 1px 13px; margin:22px 0 0}
+.pane .hint b{color:var(--ink)}
+.pane .links{display:flex; justify-content:space-between; gap:14px; margin-top:24px; padding-top:16px; border-top:1px solid var(--soft)}
+.pane ol{margin:22px 0 0; padding:0; list-style:none; counter-reset:s}
+.pane ol li{counter-increment:s; display:grid; grid-template-columns:30px 1fr; margin:0 0 14px}
+.pane ol li::before{content:counter(s) "."; font:italic 400 22px/1.2 var(--serif); color:var(--red)}
+.pane .addr{display:block; font:400 13px var(--mono); color:var(--muted); margin-top:10px; word-break:break-all}
+
+.pledge{display:flex; gap:16px; align-items:flex-start; cursor:pointer; margin:4px 0 24px; padding:16px 18px; border:1px dashed var(--soft); border-radius:18px; transition:border-color .4s}
+.pledge:hover{border-color:var(--red)}
+.pledge.signed{border-style:solid; border-color:var(--red)}
+.pledge input{position:absolute; opacity:0; pointer-events:none}
+.box{flex:none; width:34px; height:34px; border:1.5px solid var(--ink); border-radius:9px; position:relative; margin-top:2px}
+.box svg{position:absolute; inset:-8px; width:50px; height:50px}
+.box svg path{stroke:var(--red); stroke-width:4; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset .6s var(--ease)}
+.pledge input:checked + .box svg path{stroke-dashoffset:0}
+.pledge input:focus-visible + .box{outline:2px solid var(--red); outline-offset:4px}
+.pledge .ptext{font:400 24px/1.2 var(--serif)}
+.pledge .ptext u{text-decoration-color:var(--red); text-underline-offset:4px}
+
+.toggle-demo{display:inline-flex; align-items:center; gap:14px; margin-top:10px; font-family:var(--mono); font-size:13px; border:1px solid var(--soft); border-radius:12px; padding:10px 15px; position:relative}
+.toggle-demo .tg{width:40px; height:22px; border-radius:999px; border:1.5px solid var(--ink); position:relative; animation:tgbg 3.2s infinite}
+.toggle-demo .tg::after{content:""; position:absolute; top:3px; left:3px; width:13px; height:13px; border-radius:50%; background:var(--ink); animation:tgk 3.2s infinite}
+@keyframes tgbg{0%,40%{background:transparent} 55%,100%{background:var(--red); border-color:var(--red)}}
+@keyframes tgk{0%,40%{transform:none; background:var(--ink)} 55%,100%{transform:translateX(18px); background:var(--paper)}}
+.toggle-demo .ptr{position:absolute; right:-30px; top:12px; width:24px; height:28px; animation:ptr 3.2s infinite}
+.toggle-demo .ptr path{fill:var(--paper); stroke:var(--ink); stroke-width:1.5; stroke-linejoin:round}
+@keyframes ptr{0%,25%{transform:translate(14px,10px)} 42%{transform:translate(-20px,-2px)} 48%{transform:translate(-20px,-2px) scale(.85)} 54%,100%{transform:translate(-20px,-2px)}}
+
+.done-title{position:relative; display:inline-block}
+.done-title{margin:10px 0 0 14px}
+.done-title .scribble{left:-34%; top:-62%; width:168%; height:230%}
+
+/* waiting dots */
+.wait{display:inline-flex; gap:5px; vertical-align:middle; margin-left:6px}
+.wait i{width:5px; height:5px; border-radius:50%; background:var(--red); animation:blip 1.2s infinite}
+.wait i:nth-child(2){animation-delay:.15s} .wait i:nth-child(3){animation-delay:.3s}
+@keyframes blip{0%,100%{opacity:.2; transform:translateY(0)} 40%{opacity:1; transform:translateY(-4px)}}
+
+/* ---------- Marquee ---------- */
+.marquee{background:var(--ink); color:var(--paper); overflow:hidden; white-space:nowrap; padding:22px 0; transform:rotate(-1.2deg) scale(1.02); margin:10px 0}
+.marquee .track{display:inline-flex; align-items:center; gap:34px; padding-right:34px; animation:marq 34s linear infinite; font:400 clamp(34px,4.6vw,64px)/1 var(--serif)}
+.marquee .track i{color:var(--blush)}
+.marquee svg{width:.55em; height:.55em; flex:none; animation:spin 6s linear infinite}
+.marquee svg path{stroke:var(--red); stroke-width:2.4; stroke-linecap:round; fill:none}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+.section{padding:clamp(70px,10vw,140px) var(--pad)}
+.sec-head{display:grid; grid-template-columns:200px 1fr; gap:30px; align-items:start; margin-bottom:clamp(36px,5vw,70px)}
+.sec-head .mono{color:var(--muted); padding-top:14px}
+.sec-head h2{font:400 clamp(44px,6.4vw,96px)/.95 var(--serif); letter-spacing:-.03em; margin:0}
+.sec-head h2 em{color:var(--red)}
+.sec-head p{margin:18px 0 0; max-width:34em; color:var(--muted)}
+
+.feats{list-style:none; margin:0; padding:0}
+.feat{position:relative; display:grid; grid-template-columns:200px 1fr 1fr; gap:30px; padding:30px 0 34px; align-items:baseline}
+.feat .rule{position:absolute; top:0; left:0; right:0}
+.feat .n{font:italic 400 30px var(--serif); color:var(--muted)}
+.feat h3{font:400 clamp(34px,4vw,56px)/1 var(--serif); letter-spacing:-.02em; margin:0; transition:transform .6s var(--out), color .4s}
+.feat p{margin:0; color:var(--muted); max-width:28em}
+.feat:hover h3{transform:translateX(14px); color:var(--red)}
+.feat h3 span{position:relative; display:inline-block}
+.feat h3 .scribble{left:0; bottom:-14px; width:100%; height:16px}
+.feat:hover .hov path{stroke-dashoffset:0}
+
+/* ---------- Rules (dark) ---------- */
+.rules{background:var(--ink); color:var(--paper); position:relative; overflow:hidden; scroll-margin-top:60px}
+.rules .sec-head .mono{color:#9d9487}
+.rules-title{font:400 clamp(70px,15vw,230px)/.85 var(--serif); letter-spacing:-.045em; margin:0 0 clamp(30px,5vw,60px)}
+.rules-title em{color:var(--red)}
+.nots{display:flex; flex-wrap:wrap; gap:6px 34px; font:italic 400 clamp(30px,4.2vw,60px)/1.15 var(--serif); margin:0 0 clamp(50px,7vw,90px); color:#d9d1c4}
+.nots span{position:relative; white-space:nowrap}
+.nots .scribble{left:-4%; top:30%; width:108%; height:50%}
+.nots .scribble path{stroke-width:3.2}
+.clauses{display:grid; grid-template-columns:200px 1fr; gap:30px}
+.clauses ol{list-style:none; margin:0; padding:0; counter-reset:c}
+.clauses li{counter-increment:c; position:relative; display:grid; grid-template-columns:70px 1fr; gap:10px; padding:24px 0}
+.clauses li::before{content:"§" counter(c); font:italic 400 26px/1.2 var(--serif); color:var(--red)}
+.clauses li .rule{position:absolute; top:0; left:0; right:0; background:#3b3630}
+.clauses li b{color:#fff}
+.clauses li p{margin:0; color:#cfc6b8}
+.tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+.tags span{font:400 12px var(--mono); letter-spacing:.05em; text-transform:uppercase; border:1px solid #4a443c; color:#b6ad9f; padding:5px 10px; border-radius:999px; text-decoration:line-through; text-decoration-color:var(--red)}
+.rules .back{margin-top:40px; display:flex; justify-content:flex-end}
+.rules .btn{color:var(--paper); border-color:var(--paper)}
+.rules .btn::before{background:var(--paper)}
+.rules .btn:hover{color:var(--ink)}
+
+/* ---------- FAQ ---------- */
+details{position:relative; border-top:1px solid var(--line)}
+.faq-list details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none; cursor:pointer; display:grid; grid-template-columns:200px 1fr 40px; gap:30px; align-items:baseline; padding:26px 0}
+summary::-webkit-details-marker{display:none}
+summary .mono{color:var(--muted)}
+summary .q{font:400 clamp(26px,2.8vw,38px)/1.1 var(--serif); transition:transform .5s var(--out), color .3s}
+summary:hover .q{transform:translateX(10px)}
+summary .pm{width:28px; height:28px; position:relative; justify-self:end; align-self:center}
+summary .pm::before, summary .pm::after{content:""; position:absolute; left:0; right:0; top:50%; height:1.5px; background:var(--ink); transition:transform .5s var(--out)}
+summary .pm::after{transform:rotate(90deg)}
+details[open] summary .pm::after{transform:rotate(0)}
+details[open] summary .q{color:var(--red)}
+details .ans{display:grid; grid-template-columns:200px 1fr; gap:30px; padding:0 0 30px}
+details .ans > div{grid-column:2; max-width:40em; color:#3c3731}
+details[open] .ans > div{animation:fade .6s var(--out)}
+@keyframes fade{from{opacity:0; transform:translateY(-8px)}}
+details code{font:400 .82em var(--mono); background:var(--paper-2); padding:2px 7px; border-radius:6px}
+
+/* ---------- Elsewhere ---------- */
+.elsewhere{padding:clamp(60px,9vw,120px) var(--pad); border-top:1px solid var(--line)}
+.elsewhere .mono{color:var(--muted)}
+.big-link{display:inline-block; position:relative; text-decoration:none; font:400 clamp(52px,9vw,150px)/.95 var(--serif); letter-spacing:-.04em; margin:20px 0 14px}
+.big-link em{color:var(--red)}
+.big-link .arr{display:inline-block; font-family:var(--text); font-size:.6em; vertical-align:.2em; transition:transform .6s var(--out)}
+.big-link:hover .arr{transform:translate(10px,-10px)}
+.big-link .scribble{left:0; bottom:-8px; width:100%; height:26px}
+.elsewhere p{color:var(--muted); margin:0; font-style:italic}
+.placeholder-note{display:inline-block; margin-top:16px; font:400 12px var(--mono); letter-spacing:.04em; border:1px dashed var(--red); color:var(--red-deep); padding:8px 12px; border-radius:8px}
+
+/* ---------- Footer ---------- */
+footer{background:var(--ink); color:#b6ad9f; padding:50px var(--pad) 40px; overflow:hidden}
+footer .huge{font:400 clamp(60px,15vw,240px)/.8 var(--serif); letter-spacing:-.05em; color:var(--paper); margin:0 0 40px; white-space:nowrap}
+footer .huge em{color:var(--red)}
+footer .row{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; border-top:1px solid #3b3630; padding-top:20px}
+footer a{color:var(--paper)}
+footer .fine{font-size:15px; max-width:44em; margin:18px 0 0}
+
+.toast{position:fixed; left:50%; bottom:26px; z-index:100; transform:translate(-50%,24px); opacity:0; visibility:hidden; background:var(--ink); color:var(--paper); padding:13px 20px; border-radius:999px; transition:all .5s var(--out); max-width:calc(100% - 40px); text-align:center}
+.toast.show{transform:translate(-50%,0); opacity:1; visibility:visible}
+
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero-grid .left{display:contents}
+  .lead{order:1} .status{order:2} .wiz{order:3} .fig{order:4; margin-top:20px}
+  .wiz .star{right:-8px; top:-22px}
+}
+@media (max-width:900px){
+  .sec-head, .clauses, .feat, summary, details .ans{grid-template-columns:1fr; gap:14px}
+  .sec-head .mono{padding-top:0}
+  summary{grid-template-columns:1fr 30px}
+  summary .mono{display:none}
+  details .ans > div{grid-column:1}
+}
+@media (max-width:560px){
+  .nav nav .ulink:not(.other-link):not(.go){display:none}
+  .marquee{transform:none}
+  .hero-meta span:not(:nth-child(2)){display:none}
+  .pane .links{flex-direction:column-reverse; align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important; animation-iteration-count:1!important; transition-duration:.001s!important}
+  .reveal{opacity:1; transform:none}
+  .draw path{stroke-dashoffset:0}
+  .line > span{transform:none}
+  body::after{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-top" data-scrollbar></div>
+<div class="cursor" data-cursor></div>
+
+<header class="nav">
+  <a class="brand" href="#top">Fullscreen <i>&amp;</i> Focus</a>
+  <nav class="mono" aria-label="Hovedmeny">
+    <a class="ulink go" href="#installer">Installer</a>
+    <a class="ulink" href="#regler">Regler</a>
+    <a class="ulink" href="#hjelp">Hjelp</a>
+    <a class="ulink other-link" data-other-link href="#" target="_blank" rel="noopener" hidden>Mer fra meg ↗</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO + INSTALLER -->
+  <section class="hero">
+    <div class="hero-meta mono"><span>(Et brukerskript)</span><span>Kun for nettleserspill</span><span>v4.1 — gratis og åpen kildekode</span></div>
+    <h1 class="display">
+      <span class="line"><span>Spill som <em>ikke pauser<svg class="scribble draw" data-hero-ring viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><path style="--d:1.2s;--dur:1.4s" pathLength="1" d="M40 62 C30 28 130 10 220 14 C280 18 300 50 282 76 C258 104 120 106 48 92 C10 84 6 50 52 32 C110 10 230 6 268 26"/></svg></em></span></span>
+      <span class="line"><span>når du klikker bort.</span></span>
+    </h1>
+
+    <div class="hero-grid">
+      <div class="left">
+        <p class="lead">Et lite skript som holder nettleserspill i gang, rolige og overbevist om at de er i fullskjerm, selv når du er i en annen fane. Tar rundt ett minutt. <span class="gf"><i>En gullfisk kunne klart det.</i><svg class="scribble draw" data-gf viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path style="--d:1.6s;--dur:1.2s" pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></p>
+        <div class="status mono" data-status><span class="dot"></span><span data-status-text>Ikke installert</span><svg class="scribble ring" viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true" data-status-ring><path pathLength="1" d="M20 30 C14 10 90 4 160 8 C196 12 198 36 170 44 C120 52 40 50 16 38 C2 30 20 14 60 10"/></svg></div>
+        <figure class="fig">
+          <svg class="window" viewBox="0 0 520 330" aria-label="Tegning: et nettleservindu der et pausetegn blir krotet over og byttet ut med et spilltegn">
+            <path class="frame" pathLength="1" d="M14 22 Q14 10 26 10 H494 Q506 10 506 22 V306 Q506 318 494 318 H26 Q14 318 14 306 Z"/>
+            <path class="frame" pathLength="1" d="M14 52 H506"/>
+            <path class="frame" pathLength="1" d="M34 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M54 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M74 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/>
+            <path class="frame" pathLength="1" d="M120 24 H400 Q408 24 408 31 Q408 38 400 38 H120 Q112 38 112 31 Q112 24 120 24 Z"/>
+            <text class="label" x="128" y="35">et-nettleserspill.no</text>
+            <path class="pause" pathLength="1" d="M232 132 V242 M288 132 V242"/>
+            <path class="xout" pathLength="1" d="M206 150 L314 140 L210 172 L318 164 L208 196 L316 188 L212 222 L314 214 L216 240"/>
+            <path class="play" pathLength="1" d="M236 138 L306 185 L236 232 Z"/>
+            <path class="corner" pathLength="1" d="M40 110 V78 H72 M448 78 H480 V110 M480 260 V292 H448 M72 292 H40 V260"/>
+          </svg>
+          <figcaption class="mono"><span>Fig. 1</span><span>Et spill som nekter å pause</span></figcaption>
+        </figure>
+      </div>
+
+      <!-- THE INSTALLER: one step at a time -->
+      <div class="wiz" id="installer" data-wiz>
+        <svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+        <div class="wiz-top mono">
+          <span data-wiz-count>Steg 1 av 4</span>
+          <label>Nettleser: <select data-browser aria-label="Velg nettleser"></select></label>
+        </div>
+        <div class="wiz-bar"><span data-wiz-fill></span></div>
+
+        <!-- 1. Promise -->
+        <div class="pane" data-pane="promise">
+          <div class="mono k">Før vi starter</div>
+          <h3>Kun for <em>spill.</em></h3>
+          <p>Skriptet skal aldri, under noen omstendigheter, brukes til prøver, eksamener, quizer, overvåkning eller noe skolen følger med på. <a href="#regler">Les alle reglene</a>.</p>
+          <label class="pledge" data-pledge>
+            <input type="checkbox" data-promise-box>
+            <span class="box" aria-hidden="true"><svg viewBox="0 0 50 50"><path pathLength="1" d="M10 26 L21 37 C26 26 35 14 45 5"/></svg></span>
+            <span class="ptext">Jeg lover å bare bruke det til spill, og <u>aldri</u> til skole.</span>
+          </label>
+          <button class="btn solid wide" type="button" data-next disabled>Fortsett <span class="arr">→</span></button>
+        </div>
+
+        <!-- 2. Tampermonkey -->
+        <div class="pane" data-pane="tm">
+          <div class="mono k">Gratis tillegg</div>
+          <h3>Hent <em>Tampermonkey.</em></h3>
+          <p>Det er tillegget som kjører små skript som dette.</p>
+          <a class="btn solid wide" data-store-link href="#" target="_blank" rel="noopener"><span data-store-label>Hent Tampermonkey</span> <span class="arr ne">↗</span></a>
+          <p class="hint" data-store-hint>Trykk <b data-store-button>«Legg til i Chrome»</b> på siden som åpnes. Kom så tilbake hit.</p>
+          <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-next>Har det allerede →</button></div>
+        </div>
+
+        <!-- 3. Switch (not needed on Firefox) -->
+        <div class="pane" data-pane="switch">
+          <div class="mono k">Én gang, aldri igjen</div>
+          <h3>Slå på <em>én bryter.</em></h3>
+          <button class="btn solid wide" type="button" data-copy><span data-copy-label>Kopier adressen</span> <span class="arr">⧉</span></button>
+          <ol>
+            <li><div>Åpne en ny fane (<kbd>Ctrl</kbd> <kbd>T</kbd>), lim inn (<kbd>Ctrl</kbd> <kbd>V</kbd>) og trykk <kbd>Enter</kbd>.</div></li>
+            <li><div>Slå på <b>Tillat brukerskript</b> <span style="color:var(--muted)">(Allow User Scripts)</span>.<br>
+              <span class="toggle-demo">Tillat brukerskript <span class="tg"></span><svg class="ptr" viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2 L3 24 L9 18 L13 28 L17 26 L13 16 L22 16 Z"/></svg></span></div></li>
+          </ol>
+          <p class="hint">Ingen slik bryter? Slå på <b>Utviklermodus</b> <span>(Developer mode)</span> øverst til høyre på samme side i stedet.</p>
+          <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-next style="color:var(--red)">Gjort, neste →</button></div>
+          <code class="addr" data-ext-url></code>
+        </div>
+
+        <!-- 4. Script -->
+        <div class="pane" data-pane="script">
+          <div class="mono k">Siste steg</div>
+          <h3>Installer <em>skriptet.</em></h3>
+          <p>En Tampermonkey-fane åpnes. Trykk <b>Installer</b> der, og kom tilbake hit. <span data-waiting hidden>Venter på deg<span class="wait"><i></i><i></i><i></i></span></span><span data-not-waiting>Siden sjekker selv.</span></p>
+          <a class="btn solid wide" data-install-link href="#" target="_blank" rel="noopener">Installer skriptet <span class="arr ne">↗</span></a>
+          <p class="hint">Ser du bare en vegg med kode? Da er ikke Tampermonkey klart. Gå tilbake ett steg.</p>
+          <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-check>Sjekk nå ↻</button></div>
+        </div>
+
+        <!-- Not found after install -->
+        <div class="pane" data-pane="missing">
+          <div class="mono k">Nesten</div>
+          <h3>Fant det <em>ikke</em> ennå.</h3>
+          <p>Nesten alltid er det bryteren som ikke er slått på. Sjekk den, og prøv igjen.</p>
+          <button class="btn solid wide" type="button" data-check>Sjekk igjen <span class="arr">↻</span></button>
+          <div class="links"><button class="textbtn" type="button" data-goto="switch" data-switch-link>← Til bryteren</button><button class="textbtn" type="button" data-goto="script">Installer på nytt →</button></div>
+        </div>
+
+        <!-- Done -->
+        <div class="pane" data-pane="done">
+          <div class="mono k">Alt klart</div>
+          <h3><span class="done-title">Ferdig.<svg class="scribble ring" data-done-ring viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.2s" pathLength="1" d="M70 120 C60 70 180 50 280 60 C360 68 380 120 320 150 C250 182 110 180 70 150 C40 130 60 96 140 84"/><path style="--d:.9s" pathLength="1" d="M20 40 L50 60 M200 6 L200 36 M380 40 L350 60"/></svg></span></h3>
+          <p>Skriptet kjører på denne siden. Spillene dine holder seg rolige nå. Kun spill, husk det.</p>
+          <p class="hint">Skal det av en stund? Trykk på Tampermonkey-ikonet og slå av bryteren ved skriptet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track" data-track>
+      <span>Fortsetter å spille</span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+      <span><i>Tror den er i fullskjerm</i></span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+      <span>Pauser aldri</span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+      <span><i>Lim inn virker</i></span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+      <span>Kun spill</span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+      <span><i>Aldri skole</i></span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <div class="sec-head reveal">
+      <div class="mono">(01) Hva det gjør</div>
+      <div>
+        <h2>Fire små irritasjoner, <em>stille</em> fikset.</h2>
+        <p>Noen nettleserspill fryser, krymper eller surmuler idet du ser bort. Skriptet forteller dem, veldig høflig, at alt er i orden.</p>
+      </div>
+    </div>
+    <ul class="feats">
+      <li class="feat reveal"><div class="rule"></div><span class="n">i.</span><h3><span>Fortsetter å spille<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Bytt fane eller vindu, og spillet går videre i stedet for å fryse.</p></li>
+      <li class="feat reveal"><div class="rule"></div><span class="n">ii.</span><h3><span>Fullskjerm, nesten<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Spill som krever fullskjerm, eller ødelegges uten, tror de allerede har det.</p></li>
+      <li class="feat reveal"><div class="rule"></div><span class="n">iii.</span><h3><span>Ingen pauseskjermer<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Å klikke i et annet vindu gir ikke lenger «Pause — kom tilbake!»-skjermen.</p></li>
+      <li class="feat reveal"><div class="rule"></div><span class="n">iv.</span><h3><span>Lim inn igjen<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Lim inn lagringskoder og navn i felt som prøver å blokkere det.</p></li>
+    </ul>
+    <div class="rule reveal"></div>
+  </section>
+
+  <!-- RULES -->
+  <section class="section rules" id="regler">
+    <div class="sec-head reveal"><div class="mono">(02) Reglene — les alt</div><div></div></div>
+    <h2 class="rules-title reveal">Ikke for <em>skole.</em><br>Aldri.</h2>
+
+    <div class="nots reveal" aria-label="Brukes aldri til: prøver, eksamener, quizer, overvåkning, innleveringer">
+      <span>prøver<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.2s" pathLength="1" d="M4 16 C50 8 110 22 196 12 M8 22 C70 14 140 26 192 18"/></svg></span>
+      <span>eksamener<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.45s" pathLength="1" d="M4 14 C60 22 120 6 196 16 M6 20 C80 12 130 24 194 10"/></svg></span>
+      <span>quizer<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.7s" pathLength="1" d="M4 16 C50 8 110 22 196 12 M8 22 C70 14 140 26 192 18"/></svg></span>
+      <span>overvåkning<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.95s" pathLength="1" d="M4 14 C60 22 120 6 196 16 M6 20 C80 12 130 24 194 10"/></svg></span>
+      <span>innleveringer<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:1.2s" pathLength="1" d="M4 16 C50 8 110 22 196 12 M8 22 C70 14 140 26 192 18"/></svg></span>
+    </div>
+
+    <div class="clauses">
+      <div class="mono reveal" style="color:#9d9487">Bruksvilkår</div>
+      <ol>
+        <li class="reveal"><div class="rule"></div><div><p><b>Skriptet er kun laget for nettleserspill.</b> Du skal aldri, under noen omstendigheter, bruke det til prøver, eksamener, quizer, vurderinger, nettbasert eksamensovervåkning (proctoring), eller på noen side som en skole, lærer eller eksamensleverandør følger med på. Om det teller eller bare er øving, spiller ingen rolle.</p>
+          <div class="tags" aria-label="Eksempler på hva dette ikke er for"><span>Inspera</span><span>WISEflow</span><span>itslearning</span><span>Visma InSchool</span><span>Canvas</span><span>Google Classroom</span><span>Google Forms-quizer</span><span>Microsoft Forms</span><span>Moodle</span><span>Proctorio</span><span>Honorlock</span><span>Respondus</span><span>Edpuzzle</span><span>og alt lignende</span></div></div></li>
+        <li class="reveal"><div class="rule"></div><p><b>Å omgå overvåkning på prøver er juks.</b> Skolen behandler det som fusk. Du kan få stryk på prøven, i faget, bli bortvist, eller verre. Ingen nettleserspill er verdt det.</p></li>
+        <li class="reveal"><div class="rule"></div><p><b>Ikke installer det på skolens datamaskiner eller skolekontoer</b> uten klar tillatelse. Skolens enheter har egne regler. Følg dem.</p></li>
+        <li class="reveal"><div class="rule"></div><p><b>Skriptet slår seg selv av på kjente skole- og prøvesider</b>, men ingen liste fanger alt. Det er et sikkerhetsnett, ikke en tillatelse. Skal du ha prøve? Slå av skriptet først (se Hjelp), eller ikke installer det i det hele tatt.</p></li>
+        <li class="reveal"><div class="rule"></div><p><b>Du alene er ansvarlig for hvordan du bruker det.</b> Utvikleren laget det for spill, støtter eller oppfordrer ikke til annen bruk, og tar ikke ansvar for misbruk. Er du usikker på om noe teller som skole, så gjør det det.</p></li>
+      </ol>
+    </div>
+    <div class="back reveal"><a class="btn" href="#installer">Tilbake til installasjonen <span class="arr">↑</span></a></div>
+  </section>
+
+  <!-- HELP -->
+  <section class="section" id="hjelp">
+    <div class="sec-head reveal">
+      <div class="mono">(03) Hjelp</div>
+      <div><h2>Spørsmål, <em>besvart.</em></h2></div>
+    </div>
+    <div class="faq-list">
+      <details class="reveal"><summary><span class="mono">S.01</span><span class="q">Hvordan slår jeg det av en stund?</span><span class="pm"></span></summary>
+        <div class="ans"><div>Trykk på <b>Tampermonkey-ikonet</b> øverst til høyre i nettleseren (er det skjult, trykk på puslebrikke-ikonet først). Slå av <b>Always Fullscreen &amp; Focused</b>, og oppdater siden. Slå det på igjen når du vil.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.02</span><span class="q">Jeg trykket Installer, men ser bare kode.</span><span class="pm"></span></summary>
+        <div class="ans"><div>Da er ikke Tampermonkey installert eller tillatt ennå. Gå gjennom <a href="#installer">installasjonen</a> på nytt, særlig bryteren. Fortsatt problemer? Lukk og åpne nettleseren, og prøv igjen.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.03</span><span class="q">Siden finner ikke skriptet.</span><span class="pm"></span></summary>
+        <div class="ans"><div>Nesten alltid bryteren <b>Tillat brukerskript</b> (Allow User Scripts). Sjekk at den er på, og oppdater siden. Sjekk også at skriptet er slått på i Tampermonkey-menyen, og at Tampermonkey selv er aktivert.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.04</span><span class="q">En vanlig nettside oppfører seg rart.</span><span class="pm"></span></summary>
+        <div class="ans"><div>Skriptet kjører på de fleste nettsider, så av og til blir en side forvirret. Slå det av mens du bruker den siden (se S.01). Skjer det ofte, <a href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES/issues" target="_blank" rel="noopener">si fra på GitHub</a>.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.05</span><span class="q">Hvordan fjerner jeg det helt?</span><span class="pm"></span></summary>
+        <div class="ans"><div>Tampermonkey-ikonet → <b>Dashbord</b> (Dashboard) → søppelbøtta ved siden av skriptet. Vil du fjerne Tampermonkey også: høyreklikk på ikonet og velg <b>Fjern</b>.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.06</span><span class="q">Er det trygt? Samler det inn noe?</span><span class="pm"></span></summary>
+        <div class="ans"><div>Det kjører bare i din egen nettleser og <b>sender ingenting noe sted</b>. All koden er offentlig, så du kan <a href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES/blob/main/fullscreen-and-focus.user.js" target="_blank" rel="noopener">lese den selv</a>. Det har en liten «sidemonitor» som bare noterer i nettleserkonsollen din. Ingenting forlater datamaskinen.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.07</span><span class="q">Oppdaterer det seg selv?</span><span class="pm"></span></summary>
+        <div class="ans"><div>Ja. Tampermonkey ser etter nye versjoner av seg selv. Du trenger ikke gjøre noe.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.08</span><span class="q">Kan jeg bruke det til skole hvis jeg er forsiktig?</span><span class="pm"></span></summary>
+        <div class="ans"><div><b>Nei.</b> Ikke til prøver, eksamener, quizer, overvåkede økter eller noe skolen følger med på. Ingen unntak, ikke «bare én gang». Det er for spill. Les <a href="#regler">reglene</a> igjen hvis du er usikker.</div></div></details>
+      <details class="reveal"><summary><span class="mono">S.09</span><span class="q">For de nysgjerrige: sidemonitoren.</span><span class="pm"></span></summary>
+        <div class="ans"><div>Åpne konsollen (<code>F12</code>) på en hvilken som helst side og prøv <code>pageLog.show()</code>, <code>pageLog.totals()</code>, <code>pageLog.download()</code> eller <code>pageLog.fullscreen()</code> for å se hva siden sjekker. Innstillingene ligger i <code>CONFIG</code>-blokken øverst i skriptet (Tampermonkey-dashbordet → trykk på skriptet for å redigere).</div></div></details>
+    </div>
+  </section>
+
+  <!-- YOUR OTHER SITE -->
+  <section class="elsewhere" data-other-section hidden>
+    <div class="mono reveal">(04) Mer fra meg</div>
+    <a class="big-link reveal" data-other-btn href="#" target="_blank" rel="noopener">Besøk <em data-other-name>min andre nettside</em> <span class="arr">↗</span><svg class="scribble draw" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 16 C120 4 240 22 360 12 S540 8 596 14"/></svg></a>
+    <p class="reveal" data-other-blurb></p>
+    <span class="placeholder-note" data-other-placeholder hidden>Vises bare på din egen datamaskin: lim inn lenken din i MY_OTHER_SITE øverst i index.html.</span>
+  </section>
+</main>
+
+<footer>
+  <p class="huge" aria-hidden="true">Kun <em>spill.</em></p>
+  <div class="row mono">
+    <span>Laget av <a class="ulink" href="https://github.com/glumbis" target="_blank" rel="noopener">glumbis</a></span>
+    <span><a class="ulink" href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES" target="_blank" rel="noopener">Kildekode på GitHub ↗</a></span>
+    <span data-other-footer hidden><a class="ulink" data-other-link href="#" target="_blank" rel="noopener">Mer fra meg ↗</a></span>
+    <span><a class="ulink" href="#top">Til toppen ↑</a></span>
+  </div>
+  <p class="fine"><b style="color:var(--paper)">Kun for nettleserspill.</b> Aldri til prøver, eksamener, quizer, overvåkning eller noe skolen følger med på. Leveres som det er, uten garanti. Du er selv ansvarlig for hvordan du bruker det. Ikke tilknyttet Tampermonkey eller noen nettleser.</p>
+</footer>
+
+<div class="toast mono" role="status" data-toast></div>
+
+<script>
+(() => {
+  const SCRIPT_URL = "https://raw.githubusercontent.com/glumbis/Fullscreen-and-focus-FOR-GAMES/main/fullscreen-and-focus.user.js";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const store = {
+    get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} },
+  };
+
+  /* ---------- Is the script running on this page? ---------- */
+  let installed = false;
+  try { installed = typeof window.pageLog === "object" && typeof window.pageLog.show === "function"; } catch (e) {}
+
+  /* ---------- Browsers ---------- */
+  const CHROME_ID = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
+  const EDGE_ID = "iikmkjmpaadaobahmlepeloendndfphd";
+  const CWS = "https://chromewebstore.google.com/detail/tampermonkey/" + CHROME_ID;
+  const BROWSERS = {
+    chrome:  { name: "Chrome",  store: CWS, button: "Legg til i Chrome", ext: "chrome://extensions/?id=" + CHROME_ID },
+    edge:    { name: "Edge",    store: "https://microsoftedge.microsoft.com/addons/detail/tampermonkey/" + EDGE_ID, button: "Hent", ext: "edge://extensions/?id=" + EDGE_ID },
+    brave:   { name: "Brave",   store: CWS, button: "Legg til i Brave", ext: "brave://extensions/?id=" + CHROME_ID },
+    opera:   { name: "Opera",   store: CWS, button: "Legg til i Opera", ext: "opera://extensions/?id=" + CHROME_ID },
+    firefox: { name: "Firefox", store: "https://addons.mozilla.org/firefox/addon/tampermonkey/", button: "Legg til i Firefox", ext: null },
+  };
+  const ua = navigator.userAgent;
+  const isSafari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua);
+  const isPhone = /Android|iPhone|iPad|Mobile/i.test(ua);
+  let browser =
+    /Firefox\//.test(ua) ? "firefox" : /Edg\//.test(ua) ? "edge" : /OPR\//.test(ua) ? "opera" :
+    navigator.brave ? "brave" : "chrome";
+  const saved = store.get("ff-browser");
+  if (saved && BROWSERS[saved]) browser = saved;
+
+  const select = $("[data-browser]");
+  for (const [id, b] of Object.entries(BROWSERS)) select.add(new Option(b.name, id));
+  select.value = browser;
+  select.addEventListener("change", () => { browser = select.value; store.set("ff-browser", browser); applyBrowser(); show(current, true); });
+
+  function applyBrowser() {
+    const b = BROWSERS[browser];
+    $("[data-store-link]").href = b.store;
+    $("[data-store-label]").textContent = `Hent for ${b.name}`;
+    let hint = `Trykk <b>«${b.button}»</b> på siden som åpnes. Kom så tilbake hit.`;
+    if (browser === "opera") hint += " Spør Opera om et tillegg for Chrome-utvidelser, si ja først.";
+    if (isSafari) hint = "Det ser ut som Safari. Tampermonkey koster penger der, så Chrome, Edge eller Firefox er enklest.";
+    if (isPhone) hint = "Dette er laget for datamaskiner. Mobiler og nettbrett kan som regel ikke kjøre det.";
+    $("[data-store-hint]").innerHTML = hint;
+    if (b.ext) $("[data-ext-url]").textContent = b.ext;
+    $("[data-switch-link]").hidden = !b.ext;
+  }
+
+  /* ---------- The installer (one step at a time) ---------- */
+  const flow = () => ["promise", "tm", ...(BROWSERS[browser].ext ? ["switch"] : []), "script"];
+  let current = "promise";
+  function show(name, quiet) {
+    if (name === "switch" && !BROWSERS[browser].ext) name = "script";
+    current = name;
+    if (!["missing", "done"].includes(name)) store.set("ff-step", name);
+    $$("[data-pane]").forEach((p) => p.classList.toggle("on", p.dataset.pane === name));
+    const steps = flow();
+    const i = steps.indexOf(name);
+    const total = steps.length;
+    const label = name === "done" ? "Ferdig" : name === "missing" ? `Steg ${total} av ${total}` : `Steg ${i + 1} av ${total}`;
+    $("[data-wiz-count]").textContent = label;
+    const pct = name === "done" ? 100 : name === "missing" ? 92 : ((i + 1) / (total + 1)) * 100;
+    $("[data-wiz-fill]").style.width = pct + "%";
+    if (name === "done") setTimeout(() => $("[data-done-ring]").classList.add("on"), 300);
+    if (!quiet) $("[data-wiz]").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+  }
+  function next() { const s = flow(); show(s[Math.min(s.indexOf(current) + 1, s.length - 1)]); }
+  function back() { const s = flow(); show(s[Math.max(s.indexOf(current) - 1, 0)]); }
+  $$("[data-next]").forEach((b) => b.addEventListener("click", next));
+  $$("[data-back]").forEach((b) => b.addEventListener("click", back));
+  $$("[data-goto]").forEach((b) => b.addEventListener("click", () => show(b.dataset.goto)));
+
+  // Promise
+  const promiseBox = $("[data-promise-box]");
+  const continueBtn = $('[data-pane="promise"] [data-next]');
+  function setPromise(on) {
+    promiseBox.checked = on;
+    $("[data-pledge]").classList.toggle("signed", on);
+    continueBtn.disabled = !on;
+    store.set("ff-promise", on ? "1" : null);
+  }
+  promiseBox.addEventListener("change", () => {
+    setPromise(promiseBox.checked);
+    if (promiseBox.checked) setTimeout(next, 650);
+  });
+
+  // Step: Tampermonkey store opens -> move on
+  $("[data-store-link]").addEventListener("click", () => setTimeout(next, 500));
+
+  // Step: copy the settings address
+  $("[data-copy]").addEventListener("click", async () => {
+    const text = $("[data-ext-url]").textContent;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {
+      const r = document.createRange(); r.selectNodeContents($("[data-ext-url]"));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { ok = document.execCommand("copy"); } catch (x) {}
+    }
+    $("[data-copy-label]").textContent = ok ? "Kopiert! Lim inn i en ny fane" : "Trykk Ctrl C for å kopiere";
+    toast(ok ? "Kopiert. Åpne en ny fane og lim inn." : "Adressen er markert under. Trykk Ctrl C.");
+    setTimeout(() => { $("[data-copy-label]").textContent = "Kopier adressen"; }, 4000);
+  });
+
+  // Step: install -> when the person comes back to this tab, reload and check
+  let armedAt = 0;
+  function arm() {
+    armedAt = Date.now();
+    store.set("ff-wait", "1");
+    $("[data-waiting]").hidden = false;
+    $("[data-not-waiting]").hidden = true;
+  }
+  function recheck() { store.set("ff-wait", "1"); location.reload(); }
+  $("[data-install-link]").href = SCRIPT_URL;
+  $("[data-install-link]").addEventListener("click", arm);
+  $$("[data-check]").forEach((b) => b.addEventListener("click", recheck));
+  const onReturn = () => {
+    if (armedAt && document.visibilityState === "visible" && Date.now() - armedAt > 1500) { armedAt = 0; recheck(); }
+  };
+  addEventListener("focus", onReturn);
+  document.addEventListener("visibilitychange", onReturn);
+
+  /* ---------- Start ---------- */
+  applyBrowser();
+  setPromise(store.get("ff-promise") === "1");
+  const waited = store.get("ff-wait") === "1";
+  store.set("ff-wait", null);
+  if (installed) {
+    show("done", true);
+    $("[data-status]").classList.add("on");
+    $("[data-status-text]").textContent = "Installert og kjører";
+    setTimeout(() => $("[data-status-ring]").classList.add("on"), 1200);
+    if (waited) setTimeout(() => toast("Det virker. Ha det gøy!"), 600);
+  } else if (waited) {
+    show("missing", true);
+    setTimeout(() => $("[data-wiz]").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }), 400);
+  } else {
+    const step = store.get("ff-step");
+    show(promiseBox.checked && step && flow().includes(step) ? step : "promise", true);
+  }
+
+  /* ---------- Your other site ---------- */
+  const OS = window.MY_OTHER_SITE || {};
+  const url = (OS.url || "").trim();
+  const isLocal = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (url || isLocal) {
+    $("[data-other-section]").hidden = false;
+    $("[data-other-blurb]").textContent = OS.blurb || "";
+    $("[data-other-name]").textContent = OS.name || "min andre nettside";
+    $("[data-other-btn]").href = url || "#";
+    if (url) {
+      $$("[data-other-link]").forEach((a) => { a.href = url; a.hidden = false; });
+      $("[data-other-footer]").hidden = false;
+    } else {
+      $("[data-other-placeholder]").hidden = false;
+    }
+  }
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $("[data-toast]");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  /* ---------- Motion ---------- */
+  requestAnimationFrame(() => requestAnimationFrame(() => { $("[data-hero-ring]").classList.add("in"); $("[data-gf]").classList.add("in"); }));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }, { threshold: .15, rootMargin: "0px 0px -8% 0px" });
+  $$(".reveal, .nots").forEach((el) => io.observe(el));
+  $$(".feats .reveal, .clauses .reveal, .faq-list .reveal").forEach((el, i) => { el.style.transitionDelay = (i % 5) * 80 + "ms"; });
+
+  const bar = $("[data-scrollbar]");
+  const onScroll = () => {
+    const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    bar.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
+  };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  const cursor = $("[data-cursor]");
+  if (!calm && matchMedia("(pointer:fine)").matches) {
+    let x = -100, y = -100, cx = x, cy = y;
+    addEventListener("pointermove", (e) => { x = e.clientX; y = e.clientY; }, { passive: true });
+    addEventListener("pointerover", (e) => cursor.classList.toggle("big", !!e.target.closest("a, button, summary, label, select")), { passive: true });
+    (function loop() {
+      cx += (x - cx) * .22; cy += (y - cy) * .22;
+      cursor.style.transform = `translate(${cx}px,${cy}px)`;
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const track = $("[data-track]");
+  track.innerHTML += track.innerHTML;
+})();
+</script>
+</body>
+</html>

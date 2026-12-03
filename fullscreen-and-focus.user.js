@@ -1,8 +1,52 @@
 // ==UserScript==
 // @name         Always Fullscreen & Focused (+ Page Monitor)
-// @version      4.0
-// @description  Makes pages believe the window is fullscreen, focused and visible, keeps games running in the background, and logs what pages check
+// @namespace    https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES
+// @version      4.1
+// @description  FOR BROWSER GAMES ONLY. Makes pages believe the window is fullscreen, focused and visible, keeps games running in the background, and logs what pages check. NEVER use for school tests, exams, quizzes or proctoring.
+// @author       glumbis
+// @homepageURL  https://glumbis.github.io/Fullscreen-and-focus-FOR-GAMES/
+// @supportURL   https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES/issues
+// @updateURL    https://raw.githubusercontent.com/glumbis/Fullscreen-and-focus-FOR-GAMES/main/fullscreen-and-focus.user.js
+// @downloadURL  https://raw.githubusercontent.com/glumbis/Fullscreen-and-focus-FOR-GAMES/main/fullscreen-and-focus.user.js
 // @match        *://*/*
+//
+// NOT FOR SCHOOL. This script is for games only. It switches itself off on the
+// school, test and proctoring sites below, but no list can catch everything:
+// never use it for tests, exams, quizzes, proctoring or anything school-monitored.
+// @exclude      *://*.inspera.no/*
+// @exclude      *://*.inspera.com/*
+// @exclude      *://*.wiseflow.net/*
+// @exclude      *://*.itslearning.com/*
+// @exclude      *://*.inschool.visma.no/*
+// @exclude      *://*.instructure.com/*
+// @exclude      *://classroom.google.com/*
+// @exclude      *://docs.google.com/forms/*
+// @exclude      *://forms.gle/*
+// @exclude      *://forms.office.com/*
+// @exclude      *://forms.microsoft.com/*
+// @exclude      *://*.schoology.com/*
+// @exclude      *://*.blackboard.com/*
+// @exclude      *://*.brightspace.com/*
+// @exclude      *://*.desire2learn.com/*
+// @exclude      *://*.moodlecloud.com/*
+// @exclude      *://*/mod/quiz/*
+// @exclude      *://*.proctorio.com/*
+// @exclude      *://*.honorlock.com/*
+// @exclude      *://*.respondus.com/*
+// @exclude      *://*.proctoru.com/*
+// @exclude      *://*.examity.com/*
+// @exclude      *://*.examsoft.com/*
+// @exclude      *://*.examplify.com/*
+// @exclude      *://*.edpuzzle.com/*
+// @exclude      *://*.quizizz.com/*
+// @exclude      *://*.wayground.com/*
+// @exclude      *://*.collegeboard.org/*
+// @exclude      *://*.deltamath.com/*
+// @exclude      *://*.ixl.com/*
+// @exclude      *://*.mathspace.co/*
+// @exclude      *://*.formative.com/*
+// @exclude      *://*.goguardian.com/*
+// @exclude      *://*.securly.com/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
