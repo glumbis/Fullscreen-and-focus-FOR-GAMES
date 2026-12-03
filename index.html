@@ -15,25 +15,19 @@
 <link rel="stylesheet" href="assets/style.css">
 <script src="config.js"></script>
 </head>
-<body>
+<body class="home">
 <div class="progress-top" data-scrollbar></div>
 <div class="cursor" data-cursor></div>
 
-<!-- Your other site: announcement bar (hidden until config.js has a link) -->
+<!-- Your other site: scrolling bar (hidden until config.js has a link) -->
 <a class="topbar mono" data-other hidden data-other-href href="#" target="_blank" rel="noopener" aria-label="Besøk min andre nettside">
-  <span class="inner" data-loop>
-    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
-    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
-    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
-    <span><span class="dot"></span>Sjekk ut <i data-other-name>min andre nettside</i> ↗</span>
-  </span>
+  <span class="inner" data-loop><span><span class="dot"></span><i data-other-name>min andre nettside</i> — <span data-other-blurb></span> ↗</span></span>
 </a>
 
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="./">Fullscreen <i>&amp;</i> Focus</a>
     <nav class="mono" aria-label="Hovedmeny">
-      <a class="ulink keep" href="#installer" aria-current="page">Installer</a>
       <a class="ulink" href="regler.html">Regler</a>
       <a class="ulink" href="hjelp.html">Hjelp</a>
       <a class="pill" data-other hidden data-other-href href="#" target="_blank" rel="noopener">Mer fra meg ↗</a>
@@ -41,165 +35,107 @@
   </div>
 </header>
 
-<main>
-  <section class="wrap hero">
-    <div class="left">
-      <div class="hero-meta mono"><span>(Et brukerskript)</span><span>Kun for nettleserspill</span><span>Gratis og åpen kildekode</span></div>
-      <h1 class="display">
-        <span class="line"><span>Spill som <em>ikke pauser<svg class="scribble draw" data-draw-now viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><path style="--d:1.2s;--dur:1.4s" pathLength="1" d="M40 62 C30 28 130 10 220 14 C280 18 300 50 282 76 C258 104 120 106 48 92 C10 84 6 50 52 32 C110 10 230 6 268 26"/></svg></em></span></span>
-        <span class="line"><span>når du klikker bort.</span></span>
-      </h1>
-      <p class="lead">Et lite skript som holder nettleserspill i gang, rolige og overbevist om at de er i fullskjerm, selv når du er i en annen fane. Tar rundt ett minutt. <span class="gf"><i>En gullfisk kunne klart det.</i><svg class="scribble draw" data-draw-now viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path style="--d:1.6s;--dur:1.2s" pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></p>
-      <div class="status mono" data-status><span class="dot"></span><span data-status-text>Ikke installert</span><svg class="scribble ring" viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true" data-status-ring><path pathLength="1" d="M20 30 C14 10 90 4 160 8 C196 12 198 36 170 44 C120 52 40 50 16 38 C2 30 20 14 60 10"/></svg></div>
-      <figure class="fig">
-        <svg class="window" viewBox="0 0 520 330" aria-label="Tegning: et nettleservindu der et pausetegn blir krotet over og byttet ut med et spilltegn">
-          <path class="frame" pathLength="1" d="M14 22 Q14 10 26 10 H494 Q506 10 506 22 V306 Q506 318 494 318 H26 Q14 318 14 306 Z"/>
-          <path class="frame" pathLength="1" d="M14 52 H506"/>
-          <path class="frame" pathLength="1" d="M34 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M54 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M74 31 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0"/>
-          <path class="frame" pathLength="1" d="M120 24 H400 Q408 24 408 31 Q408 38 400 38 H120 Q112 38 112 31 Q112 24 120 24 Z"/>
-          <text class="label" x="128" y="35">et-nettleserspill.no</text>
-          <path class="pause" pathLength="1" d="M232 132 V242 M288 132 V242"/>
-          <path class="xout" pathLength="1" d="M206 150 L314 140 L210 172 L318 164 L208 196 L316 188 L212 222 L314 214 L216 240"/>
-          <path class="play" pathLength="1" d="M236 138 L306 185 L236 232 Z"/>
-          <path class="corner" pathLength="1" d="M40 110 V78 H72 M448 78 H480 V110 M480 260 V292 H448 M72 292 H40 V260"/>
-        </svg>
-        <figcaption class="mono"><span>Fig. 1</span><span>Et spill som nekter å pause</span></figcaption>
-      </figure>
-    </div>
+<main class="wrap home-main">
+  <div class="home-left">
+    <div class="hero-meta mono"><span>(Et brukerskript)</span><span>Kun for nettleserspill</span><span>Gratis</span></div>
+    <h1 class="display">
+      <span class="line"><span>Spill som <em>ikke pauser<svg class="scribble draw" data-draw-now viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><path style="--d:1.2s;--dur:1.4s" pathLength="1" d="M40 62 C30 28 130 10 220 14 C280 18 300 50 282 76 C258 104 120 106 48 92 C10 84 6 50 52 32 C110 10 230 6 268 26"/></svg></em></span></span>
+      <span class="line"><span>når du klikker bort.</span></span>
+    </h1>
+    <p class="lead">Et lite skript som holder nettleserspill i gang og overbevist om at de er i fullskjerm, selv når du er i en annen fane. Tar rundt ett minutt. <span class="gf"><i>En gullfisk kunne klart det.</i><svg class="scribble draw" data-draw-now viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path style="--d:1.6s;--dur:1.2s" pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></p>
+    <ul class="mini-feats mono" aria-label="Hva det gjør">
+      <li>Fortsetter å spille</li><li>Tror den er i fullskjerm</li><li>Ingen pauseskjerm</li><li>Lim inn virker</li>
+    </ul>
+    <div class="status mono" data-status><span class="dot"></span><span data-status-text>Ikke installert</span><svg class="scribble ring" viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true" data-status-ring><path pathLength="1" d="M20 30 C14 10 90 4 160 8 C196 12 198 36 170 44 C120 52 40 50 16 38 C2 30 20 14 60 10"/></svg></div>
 
-    <!-- THE INSTALLER: one step at a time -->
-    <div class="wiz" id="installer" data-wiz>
-      <svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-      <div class="wiz-top mono">
-        <span data-wiz-count>Steg 1 av 4</span>
-        <label>Nettleser: <select data-browser aria-label="Velg nettleser"></select></label>
-      </div>
-      <div class="wiz-bar"><span data-wiz-fill></span></div>
-
-      <div class="pane" data-pane="promise">
-        <div class="mono k">Før vi starter</div>
-        <h3>Kun for <em>spill.</em></h3>
-        <p>Skriptet skal aldri, under noen omstendigheter, brukes til prøver, eksamener, quizer, overvåkning eller noe skolen følger med på. <a href="regler.html">Les alle reglene</a>.</p>
-        <label class="pledge" data-pledge>
-          <input type="checkbox" data-promise-box>
-          <span class="box" aria-hidden="true"><svg viewBox="0 0 50 50"><path pathLength="1" d="M10 26 L21 37 C26 26 35 14 45 5"/></svg></span>
-          <span class="ptext">Jeg lover å bare bruke det til spill, og <u>aldri</u> til skole.</span>
-        </label>
-        <button class="btn solid wide" type="button" data-next disabled>Fortsett <span class="arr">→</span></button>
-      </div>
-
-      <div class="pane" data-pane="tm">
-        <div class="mono k">Gratis tillegg</div>
-        <h3>Hent <em>Tampermonkey.</em></h3>
-        <p>Det er tillegget som kjører små skript som dette.</p>
-        <a class="btn solid wide" data-store-link href="#" target="_blank" rel="noopener"><span data-store-label>Hent Tampermonkey</span> <span class="arr ne">↗</span></a>
-        <p class="hint" data-store-hint>Trykk <b>«Legg til i Chrome»</b> på siden som åpnes. Kom så tilbake hit.</p>
-        <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-next>Har det allerede →</button></div>
-      </div>
-
-      <div class="pane" data-pane="switch">
-        <div class="mono k">Én gang, aldri igjen</div>
-        <h3>Slå på <em>én bryter.</em></h3>
-        <button class="btn solid wide" type="button" data-copy><span data-copy-label>Kopier adressen</span> <span class="arr">⧉</span></button>
-        <ol>
-          <li><div>Åpne en ny fane (<kbd>Ctrl</kbd> <kbd>T</kbd>), lim inn (<kbd>Ctrl</kbd> <kbd>V</kbd>) og trykk <kbd>Enter</kbd>.</div></li>
-          <li><div>Slå på <b>Tillat brukerskript</b> <span style="color:var(--muted)">(Allow User Scripts)</span>.<br>
-            <span class="toggle-demo">Tillat brukerskript <span class="tg"></span><svg class="ptr" viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2 L3 24 L9 18 L13 28 L17 26 L13 16 L22 16 Z"/></svg></span></div></li>
-        </ol>
-        <p class="hint">Ingen slik bryter? Slå på <b>Utviklermodus</b> (Developer mode) øverst til høyre på samme side i stedet.</p>
-        <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-next style="color:var(--red)">Gjort, neste →</button></div>
-        <code class="addr" data-ext-url></code>
-      </div>
-
-      <div class="pane" data-pane="script">
-        <div class="mono k">Siste steg</div>
-        <h3>Installer <em>skriptet.</em></h3>
-        <p>En Tampermonkey-fane åpnes. Trykk <b>Installer</b> der, og kom tilbake hit. <span data-waiting hidden>Venter på deg<span class="wait"><i></i><i></i><i></i></span></span><span data-not-waiting>Siden sjekker selv.</span></p>
-        <a class="btn solid wide" data-install-link href="#" target="_blank" rel="noopener">Installer skriptet <span class="arr ne">↗</span></a>
-        <p class="hint">Ser du bare en vegg med kode? Da er ikke Tampermonkey klart. Gå tilbake ett steg.</p>
-        <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-check>Sjekk nå ↻</button></div>
-      </div>
-
-      <div class="pane" data-pane="missing">
-        <div class="mono k">Nesten</div>
-        <h3>Fant det <em>ikke</em> ennå.</h3>
-        <p>Nesten alltid er det bryteren som ikke er slått på. Sjekk den, og prøv igjen.</p>
-        <button class="btn solid wide" type="button" data-check>Sjekk igjen <span class="arr">↻</span></button>
-        <div class="links"><button class="textbtn" type="button" data-goto="switch" data-switch-link>← Til bryteren</button><button class="textbtn" type="button" data-goto="script">Installer på nytt →</button></div>
-      </div>
-
-      <div class="pane" data-pane="done">
-        <div class="mono k">Alt klart</div>
-        <h3><span class="done-title">Ferdig.<svg class="scribble ring" data-done-ring viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.2s" pathLength="1" d="M70 120 C60 70 180 50 280 60 C360 68 380 120 320 150 C250 182 110 180 70 150 C40 130 60 96 140 84"/><path style="--d:.9s" pathLength="1" d="M20 40 L50 60 M200 6 L200 36 M380 40 L350 60"/></svg></span></h3>
-        <p>Skriptet kjører på denne siden. Spillene dine holder seg rolige nå. Kun spill, husk det.</p>
-        <a class="btn solid wide" data-other hidden data-other-href href="#" target="_blank" rel="noopener">Mens du er her: <span data-other-name>min andre nettside</span> <span class="arr ne">↗</span></a>
-        <p class="hint">Skal det av en stund? Trykk på Tampermonkey-ikonet og slå av bryteren ved skriptet.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Your other site: big block right under the installer -->
-  <section class="promo" data-other hidden>
-    <div class="wrap">
-      <div class="mono">Mer fra meg</div>
-      <div>
-        <a class="big reveal" data-other-href href="#" target="_blank" rel="noopener"><em data-other-name>min andre nettside</em>&nbsp;<span class="arr">↗</span><svg class="scribble draw" viewBox="0 0 600 26" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.4s" pathLength="1" d="M4 16 C120 4 240 22 360 12 S540 8 596 14"/></svg></a>
-        <p data-other-blurb></p>
-        <span class="placeholder-note" data-other-placeholder hidden>Bare synlig på din egen datamaskin: lim inn lenken din i config.js, så dukker denne opp på den ekte siden.</span>
-      </div>
-      <svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-    </div>
-  </section>
-
-  <div class="marquee" aria-hidden="true">
-    <div class="track" data-loop>
-      <span>Fortsetter å spille</span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-      <span><i>Tror den er i fullskjerm</i></span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-      <span>Pauser aldri</span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-      <span><i>Lim inn virker</i></span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-      <span>Kun spill</span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-      <span><i>Aldri skole</i></span><svg viewBox="0 0 40 40"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
-    </div>
+    <!-- Your other site: compact card -->
+    <a class="promo-card" data-other hidden data-other-href href="#" target="_blank" rel="noopener">
+      <span class="mono">Mer fra meg</span>
+      <span class="pc-name"><i data-other-name>min andre nettside</i>&nbsp;<span class="arr">↗</span></span>
+      <span class="pc-blurb" data-other-blurb></span>
+      <span class="placeholder-note" data-other-placeholder hidden>Bare synlig på din egen datamaskin: lim inn lenken din i config.js.</span>
+    </a>
   </div>
 
-  <section class="wrap">
-    <ul class="feats">
-      <li class="feat reveal"><div class="rule"></div><span class="n">i.</span><h3><span>Fortsetter å spille<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Bytt fane eller vindu, og spillet går videre i stedet for å fryse.</p></li>
-      <li class="feat reveal"><div class="rule"></div><span class="n">ii.</span><h3><span>Fullskjerm, nesten<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Spill som krever fullskjerm, eller ødelegges uten, tror de allerede har det.</p></li>
-      <li class="feat reveal"><div class="rule"></div><span class="n">iii.</span><h3><span>Ingen pauseskjerm<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Å klikke i et annet vindu gir ikke lenger «Pause — kom tilbake!».</p></li>
-      <li class="feat reveal"><div class="rule"></div><span class="n">iv.</span><h3><span>Lim inn igjen<svg class="scribble hov" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C60 3 120 14 180 7 S270 5 297 10"/></svg></span></h3><p>Lim inn lagringskoder og navn i felt som prøver å blokkere det.</p></li>
-    </ul>
-  </section>
-
-  <!-- Short warning band; full rules live on regler.html -->
-  <section class="band">
-    <div class="wrap">
-      <h2 class="reveal">Ikke for <em>skole.</em><br>Aldri.</h2>
-      <div>
-        <div class="nots reveal" aria-label="Brukes aldri til: prøver, eksamener, quizer, overvåkning">
-          <span>prøver<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.2s" pathLength="1" d="M4 16 C50 8 110 22 196 12 M8 22 C70 14 140 26 192 18"/></svg></span>
-          <span>eksamener<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.45s" pathLength="1" d="M4 14 C60 22 120 6 196 16 M6 20 C80 12 130 24 194 10"/></svg></span>
-          <span>quizer<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.7s" pathLength="1" d="M4 16 C50 8 110 22 196 12 M8 22 C70 14 140 26 192 18"/></svg></span>
-          <span>overvåkning<svg class="scribble draw" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.95s" pathLength="1" d="M4 14 C60 22 120 6 196 16 M6 20 C80 12 130 24 194 10"/></svg></span>
-        </div>
-        <p class="reveal"><b>Skriptet er kun for nettleserspill.</b> Å bruke det til prøver eller noe skolen følger med på er juks, og du alene er ansvarlig. Det kjører på alle nettsider, så slå det av før du bruker skolesider.</p>
-        <div class="actions reveal"><a class="btn light small" href="regler.html">Les reglene <span class="arr">→</span></a><a class="btn light small" href="hjelp.html">Hjelp <span class="arr">→</span></a></div>
-      </div>
+  <!-- THE INSTALLER: one step at a time -->
+  <div class="wiz" id="installer" data-wiz>
+    <svg class="star" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L20 37 M5 11 L35 29 M5 29 L35 11"/></svg>
+    <div class="wiz-top mono">
+      <span>Installer · <span data-wiz-count>Steg 1 av 4</span></span>
+      <label>Nettleser: <select data-browser aria-label="Velg nettleser"></select></label>
     </div>
-  </section>
+    <div class="wiz-bar"><span data-wiz-fill></span></div>
+
+    <div class="pane" data-pane="promise">
+      <div class="mono k">Før vi starter</div>
+      <h3>Kun for <em>spill.</em></h3>
+      <p>Skriptet skal aldri, under noen omstendigheter, brukes til prøver, eksamener, quizer, overvåkning eller noe skolen følger med på. <a href="regler.html">Les alle reglene</a>.</p>
+      <label class="pledge" data-pledge>
+        <input type="checkbox" data-promise-box>
+        <span class="box" aria-hidden="true"><svg viewBox="0 0 50 50"><path pathLength="1" d="M10 26 L21 37 C26 26 35 14 45 5"/></svg></span>
+        <span class="ptext">Jeg lover å bare bruke det til spill, og <u>aldri</u> til skole.</span>
+      </label>
+      <button class="btn solid wide" type="button" data-next disabled>Fortsett <span class="arr">→</span></button>
+    </div>
+
+    <div class="pane" data-pane="tm">
+      <div class="mono k">Gratis tillegg</div>
+      <h3>Hent <em>Tampermonkey.</em></h3>
+      <p>Det er tillegget som kjører små skript som dette.</p>
+      <a class="btn solid wide" data-store-link href="#" target="_blank" rel="noopener"><span data-store-label>Hent Tampermonkey</span> <span class="arr ne">↗</span></a>
+      <p class="hint" data-store-hint>Trykk <b>«Legg til i Chrome»</b> på siden som åpnes. Kom så tilbake hit.</p>
+      <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-next>Har det allerede →</button></div>
+    </div>
+
+    <div class="pane" data-pane="switch">
+      <div class="mono k">Én gang, aldri igjen</div>
+      <h3>Slå på <em>én bryter.</em></h3>
+      <button class="btn solid wide" type="button" data-copy><span data-copy-label>Kopier adressen</span> <span class="arr">⧉</span></button>
+      <ol>
+        <li><div>Åpne en ny fane (<kbd>Ctrl</kbd> <kbd>T</kbd>), lim inn (<kbd>Ctrl</kbd> <kbd>V</kbd>) og trykk <kbd>Enter</kbd>.</div></li>
+        <li><div>Slå på <b>Tillat brukerskript</b> <span class="dim">(Allow User Scripts)</span>.<br>
+          <span class="toggle-demo">Tillat brukerskript <span class="tg"></span><svg class="ptr" viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2 L3 24 L9 18 L13 28 L17 26 L13 16 L22 16 Z"/></svg></span></div></li>
+      </ol>
+      <p class="hint">Ingen slik bryter? Slå på <b>Utviklermodus</b> (Developer mode) øverst til høyre på samme side i stedet.</p>
+      <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn hot" type="button" data-next>Gjort, neste →</button></div>
+      <code class="addr" data-ext-url></code>
+    </div>
+
+    <div class="pane" data-pane="script">
+      <div class="mono k">Siste steg</div>
+      <h3>Installer <em>skriptet.</em></h3>
+      <p>En Tampermonkey-fane åpnes. Trykk <b>Installer</b> der, og kom tilbake hit. <span data-waiting hidden>Venter på deg<span class="wait"><i></i><i></i><i></i></span></span><span data-not-waiting>Siden sjekker selv.</span></p>
+      <a class="btn solid wide" data-install-link href="#" target="_blank" rel="noopener">Installer skriptet <span class="arr ne">↗</span></a>
+      <p class="hint">Ser du bare en vegg med kode? Da er ikke Tampermonkey klart. Gå tilbake ett steg.</p>
+      <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-check>Sjekk nå ↻</button></div>
+    </div>
+
+    <div class="pane" data-pane="missing">
+      <div class="mono k">Nesten</div>
+      <h3>Fant det <em>ikke</em> ennå.</h3>
+      <p>Nesten alltid er det bryteren som ikke er slått på. Sjekk den, og prøv igjen.</p>
+      <button class="btn solid wide" type="button" data-check>Sjekk igjen <span class="arr">↻</span></button>
+      <div class="links"><button class="textbtn" type="button" data-goto="switch" data-switch-link>← Til bryteren</button><button class="textbtn" type="button" data-goto="script">Installer på nytt →</button></div>
+    </div>
+
+    <div class="pane" data-pane="done">
+      <div class="mono k">Alt klart</div>
+      <h3><span class="done-title">Ferdig.<svg class="scribble ring" data-done-ring viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path style="--d:.2s" pathLength="1" d="M70 120 C60 70 180 50 280 60 C360 68 380 120 320 150 C250 182 110 180 70 150 C40 130 60 96 140 84"/><path style="--d:.9s" pathLength="1" d="M20 40 L50 60 M200 6 L200 36 M380 40 L350 60"/></svg></span></h3>
+      <p>Skriptet kjører på denne siden. Spillene dine holder seg rolige nå. Kun spill, husk det.</p>
+      <a class="btn solid wide" data-other hidden data-other-href href="#" target="_blank" rel="noopener">Mens du er her: <span data-other-name>min andre nettside</span> <span class="arr ne">↗</span></a>
+      <p class="hint">Skal det av en stund? Trykk på Tampermonkey-ikonet og slå av bryteren ved skriptet.</p>
+    </div>
+  </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <p class="huge" aria-hidden="true">Kun <em>spill.</em></p>
-    <div class="row mono">
-      <span>Laget av <a class="ulink" href="https://github.com/glumbis" target="_blank" rel="noopener">glumbis</a></span>
-      <a class="ulink other-foot" data-other hidden data-other-href href="#" target="_blank" rel="noopener">Mer fra meg ↗</a>
-      <a class="ulink" href="regler.html">Regler</a>
+<footer class="home-foot">
+  <div class="wrap mono">
+    <span><b>Kun for nettleserspill.</b> Aldri for prøver, eksamener eller noe skolen følger med på. <a class="ulink" href="regler.html">Les reglene →</a></span>
+    <span class="links">
       <a class="ulink" href="hjelp.html">Hjelp</a>
       <a class="ulink" href="https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES" target="_blank" rel="noopener">Kildekode ↗</a>
-    </div>
-    <p class="fine"><b style="color:var(--paper)">Kun for nettleserspill.</b> Aldri til prøver, eksamener, quizer, overvåkning eller noe skolen følger med på. Leveres som det er, uten garanti. Du er selv ansvarlig for hvordan du bruker det. Ikke tilknyttet Tampermonkey eller noen nettleser.</p>
+      <span>Laget av <a class="ulink" href="https://github.com/glumbis" target="_blank" rel="noopener">glumbis</a></span>
+    </span>
   </div>
 </footer>
 

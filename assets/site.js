@@ -183,6 +183,14 @@
     })();
   }
 
-  // Seamless loops for the scrolling bands
-  $$("[data-loop]").forEach((t) => { t.innerHTML += t.innerHTML; });
+  // Seamless loops for the scrolling bands: repeat the content until one copy is
+  // wider than the screen, then double it so the -50% slide never shows a gap.
+  $$("[data-loop]").forEach((t) => {
+    if (!t.getClientRects().length) return; // hidden
+    const unit = t.innerHTML;
+    const need = Math.max(innerWidth, screen.width || 0) + 200;
+    for (let i = 0; t.scrollWidth < need && i < 30; i++) t.innerHTML += unit;
+    t.innerHTML += t.innerHTML;
+    t.style.animationDuration = Math.max(12, t.scrollWidth / 2 / 70) + "s"; // ~70px per second
+  });
 })();

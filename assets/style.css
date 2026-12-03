@@ -294,8 +294,98 @@ footer .fine{font-size:15px; max-width:44em; margin:18px 0 0}
 .toast{position:fixed; left:50%; bottom:26px; z-index:100; transform:translate(-50%,24px); opacity:0; visibility:hidden; background:var(--ink); color:var(--paper); padding:13px 20px; border-radius:999px; transition:all .5s var(--out); max-width:calc(100% - 40px); text-align:center}
 .toast.show{transform:translate(-50%,0); opacity:1; visibility:visible}
 
+/* ---------- Front page: one screen, installer in focus ---------- */
+body.home{--max:1640px; min-height:100vh; min-height:100svh; display:flex; flex-direction:column}
+.home-main{flex:1; width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(440px,580px); gap:clamp(40px,5vw,96px); align-items:center; padding-top:clamp(16px,3vh,40px); padding-bottom:clamp(16px,3vh,40px)}
+.home .hero-meta{margin-bottom:clamp(12px,2vh,24px)}
+.home .display{font-size:clamp(46px,min(5.4vw,9vh),112px)}
+.home .lead{margin:clamp(14px,2.4vh,28px) 0 clamp(12px,2vh,20px); font-size:clamp(18px,min(1.4vw,2.4vh),22px)}
+.mini-feats{list-style:none; margin:0 0 clamp(16px,2.4vh,26px); padding:0; display:flex; flex-wrap:wrap; gap:8px}
+.mini-feats li{border:1px solid var(--soft); border-radius:999px; padding:6px 12px; color:var(--ink)}
+.home .status{margin-bottom:clamp(18px,3vh,32px)}
+.promo-card{display:block; max-width:520px; text-decoration:none; background:var(--red); color:var(--paper); border-radius:22px; padding:18px 22px 20px; transition:transform .5s var(--out), background .4s}
+.promo-card:hover{transform:translateY(-4px) rotate(-.6deg); background:var(--ink)}
+.promo-card .mono{color:var(--blush); display:block; margin-bottom:6px}
+.promo-card .pc-name{display:block; font:400 clamp(32px,3vw,46px)/1 var(--serif)}
+.promo-card .arr{display:inline-block; font-family:var(--text); font-size:.6em; vertical-align:.25em; transition:transform .5s var(--out)}
+.promo-card:hover .arr{transform:translate(6px,-6px)}
+.promo-card .pc-blurb{display:block; margin-top:6px; font-style:italic; color:#fff3ec}
+.promo-card .placeholder-note{margin-top:10px}
+
+/* the installer card, dark so it is the first thing you see */
+.home .wiz{
+  background:var(--ink); color:var(--paper); border-color:var(--ink); border-radius:34px;
+  padding:clamp(24px,3.4vh,38px) clamp(26px,2.8vw,44px) clamp(28px,3.8vh,42px);
+  box-shadow:0 50px 90px -40px rgba(21,19,16,.6), 0 0 0 8px color-mix(in srgb,var(--red) 18%,transparent);
+  position:relative; top:auto;
+}
+.home .wiz .star{width:72px; height:72px; right:-26px; top:-30px}
+.home .wiz-top{color:#9d9487}
+.home .wiz-top select{color:var(--paper); border-bottom-color:#6f675c;
+  background-image:linear-gradient(45deg,transparent 50%,var(--paper) 50%),linear-gradient(135deg,var(--paper) 50%,transparent 50%)}
+.home .wiz-top select option{color:var(--ink)}
+.home .wiz-bar{background:#3b3630}
+.home .pane h3{font-size:clamp(48px,min(4.6vw,8vh),80px)}
+.home .pane .k{color:#9d9487}
+.home .pane p{color:#d9d1c4; font-size:20px}
+.home .pane p a{color:var(--paper)}
+.home .pane .hint{color:#b6ad9f}
+.home .pane .hint b{color:#fff}
+.home .pane .links{border-top-color:#3b3630}
+.home .pane ol li{color:#e9e2d6}
+.home .pane .addr{color:#9d9487}
+.home .pane .dim{color:#9d9487}
+.home .textbtn{color:#9d9487}
+.home .textbtn:hover{color:var(--paper)}
+.home .textbtn.hot{color:var(--red)}
+.home .wiz .btn.solid{font-size:28px; padding:21px 30px 22px}
+.home .wiz .btn.solid::before{background:var(--paper)}
+.home .wiz .btn.solid:hover{color:var(--ink)}
+.home .pledge{border-color:#4a443c}
+.home .pledge:hover, .home .pledge.signed{border-color:var(--red)}
+.home .box{border-color:var(--paper)}
+.home .pledge .ptext{font-size:26px}
+.home kbd{background:#24211d; color:var(--paper); border-color:#4a443c}
+.home .toggle-demo{border-color:#4a443c}
+.home .toggle-demo .tg{border-color:var(--paper)}
+.home .toggle-demo .tg::after{background:var(--paper)}
+.home .toggle-demo .ptr path{fill:var(--ink); stroke:var(--paper)}
+@keyframes tgk{0%,40%{transform:none} 55%,100%{transform:translateX(18px)}}
+
+footer.home-foot{background:none; color:var(--muted); padding:0; border-top:1px solid var(--line); overflow:visible}
+.home-foot .wrap{display:flex; justify-content:space-between; align-items:center; gap:14px 30px; flex-wrap:wrap; padding-top:16px; padding-bottom:18px; color:var(--muted)}
+.home-foot b{color:var(--ink); font-weight:500}
+.home-foot a{color:var(--ink)}
+.home-foot .links{display:flex; gap:22px; flex-wrap:wrap}
+
+/* shorter laptop screens: tighten so the front page still fits without scrolling */
+@media (min-width:1001px) and (max-height:860px){
+  .nav .wrap{padding-top:10px; padding-bottom:10px}
+  .topbar .inner{padding-top:7px; padding-bottom:7px}
+  .home .wiz{padding:20px 30px 22px; border-radius:28px}
+  .home .wiz-bar{margin:10px 0 18px}
+  .home .pane h3{font-size:clamp(40px,6.4vh,58px); margin-bottom:10px}
+  .home .pane p{font-size:17.5px; margin-bottom:14px}
+  .home .pane .k{margin-bottom:6px}
+  .home .pane .hint{font-size:15px; margin-top:14px}
+  .home .pane ol{margin-top:14px}
+  .home .pane ol li{margin-bottom:8px; font-size:17px}
+  .home .pane .links{margin-top:14px; padding-top:12px}
+  .home .wiz .btn.solid{font-size:24px; padding:16px 26px 17px}
+  .home .pledge{margin-bottom:16px; padding:12px 16px}
+  .home .pledge .ptext{font-size:22px}
+  .home .toggle-demo{margin-top:6px; padding:7px 12px}
+  .home .pane .addr{margin-top:6px}
+  .mini-feats li{padding:4px 10px}
+  .promo-card{padding:14px 20px 16px}
+  .promo-card .pc-name{font-size:34px}
+  .home-foot .wrap{padding-top:10px; padding-bottom:12px}
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width:1000px){
+  .home-main{grid-template-columns:1fr; align-items:start}
+  .home .wiz .star{right:-8px; top:-26px}
   .hero{grid-template-columns:1fr}
   .hero .left{display:contents}
   .hero-meta{order:1} .display{order:2} .lead{order:3} .status{order:4} .wiz{order:5; position:relative; top:auto} .fig{order:6; margin-top:10px}
