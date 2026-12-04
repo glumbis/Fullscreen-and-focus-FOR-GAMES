@@ -30,8 +30,11 @@
   /* ---------- Installer (front page only) ---------- */
   const wiz = $("[data-wiz]");
   if (wiz) {
-    let installed = false;
-    try { installed = typeof window.pageLog === "object" && typeof window.pageLog.show === "function"; } catch (e) {}
+    // The script may run in Tampermonkey's sandbox, where window.pageLog is invisible to us: the DOM mark is the reliable signal.
+    const isInstalled = () => {
+      if (document.documentElement.hasAttribute("data-ff-installed")) return true;
+      try { return typeof window.pageLog === "object" && typeof window.pageLog.show === "function"; } catch (e) { return false; }
+    };
 
     const CHROME_ID = "dhdgffkkebhmkfjojejmpbldmpobfkfo";
     const EDGE_ID = "iikmkjmpaadaobahmlepeloendndfphd";
@@ -97,10 +100,7 @@
       continueBtn.disabled = !on;
       store.set("ff-promise", on ? "1" : null);
     }
-    promiseBox.addEventListener("change", () => {
-      setPromise(promiseBox.checked);
-      if (promiseBox.checked) setTimeout(next, 650);
-    });
+    promiseBox.addEventListener("change", () => setPromise(promiseBox.checked));
 
     // 2. Tampermonkey store
     $("[data-store-link]").addEventListener("click", () => setTimeout(next, 500));
@@ -136,24 +136,28 @@
     addEventListener("focus", onReturn);
     document.addEventListener("visibilitychange", onReturn);
 
-    // Start
-    applyBrowser();
-    setPromise(store.get("ff-promise") === "1");
-    const waited = store.get("ff-wait") === "1";
-    store.set("ff-wait", null);
-    if (installed) {
-      show("done", true);
-      $("[data-status]").classList.add("on");
-      $("[data-status-text]").textContent = "Installert og kjører";
-      setTimeout(() => $("[data-status-ring]").classList.add("on"), 1200);
-      if (waited) setTimeout(() => toast("Det virker. Ha det gøy!"), 600);
-    } else if (waited) {
-      show("missing", true);
-      setTimeout(() => wiz.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }), 400);
-    } else {
-      const step = store.get("ff-step");
-      show(promiseBox.checked && step && flow().includes(step) ? step : "promise", true);
+    // Start after parsing: the script's mark can land on readystatechange, after this file has run.
+    function start() {
+      applyBrowser();
+      setPromise(store.get("ff-promise") === "1");
+      const waited = store.get("ff-wait") === "1";
+      store.set("ff-wait", null);
+      if (isInstalled()) {
+        show("done", true);
+        $("[data-status]").classList.add("on");
+        $("[data-status-text]").textContent = "Installert og kjører";
+        setTimeout(() => $("[data-status-ring]").classList.add("on"), 1200);
+        if (waited) setTimeout(() => toast("Det virker. Ha det gøy!"), 600);
+      } else if (waited) {
+        show("missing", true);
+        setTimeout(() => wiz.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }), 400);
+      } else {
+        const step = store.get("ff-step");
+        show(promiseBox.checked && step && flow().includes(step) ? step : "promise", true);
+      }
     }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+    else start();
   }
 
   /* ---------- Motion ---------- */

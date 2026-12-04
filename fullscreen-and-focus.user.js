@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Always Fullscreen & Focused (+ Page Monitor)
 // @namespace    https://github.com/glumbis/Fullscreen-and-focus-FOR-GAMES
-// @version      4.2
+// @version      4.3
 // @description  FOR BROWSER GAMES ONLY. Makes pages believe the window is fullscreen, focused and visible, keeps games running in the background, and logs what pages check. NEVER use for school tests, exams, quizzes or proctoring.
 // @author       glumbis
 // @homepageURL  https://glumbis.github.io/Fullscreen-and-focus-FOR-GAMES/
@@ -14,10 +14,18 @@
 // quizzes, proctoring or anything school-monitored. Turn it off before you do.
 // @run-at       document-start
 // @grant        none
+// @sandbox      raw
+// @inject-into  page
 // ==/UserScript==
 
 (function () {
   "use strict";
+  // The install page checks this DOM mark: it is visible whatever JS world Tampermonkey runs us in. Only set there, so no fingerprint elsewhere.
+  if (location.hostname === "glumbis.github.io") {
+    const mark = () => document.documentElement && document.documentElement.setAttribute("data-ff-installed", "");
+    mark();
+    document.addEventListener("readystatechange", mark, { once: true });
+  }
   if (window.pageLog) return;
 
   // ---------- Settings ----------
