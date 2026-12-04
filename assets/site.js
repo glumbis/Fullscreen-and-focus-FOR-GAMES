@@ -71,7 +71,7 @@
       $("[data-switch-link]").hidden = !b.ext;
     }
 
-    const flow = () => ["promise", "tm", ...(BROWSERS[browser].ext ? ["switch"] : []), "script"];
+    const flow = () => ["promise", "tm", ...(BROWSERS[browser].ext ? ["switch"] : []), "script", "enable"];
     let current = "promise";
     function show(name, quiet) {
       if (name === "switch" && !BROWSERS[browser].ext) name = "script";
@@ -119,22 +119,10 @@
       setTimeout(() => { $("[data-copy-label]").textContent = "Kopier adressen"; }, 4000);
     });
 
-    // 4. Install, then reload and check when the person comes back to this tab
-    let armedAt = 0;
-    function recheck() { store.set("ff-wait", "1"); location.reload(); }
+    // 4. Install, then 5. turn it on in Tampermonkey (a page cannot do that) and check by reloading
     $("[data-install-link]").href = SCRIPT_URL;
-    $("[data-install-link]").addEventListener("click", () => {
-      armedAt = Date.now();
-      store.set("ff-wait", "1");
-      $("[data-waiting]").hidden = false;
-      $("[data-not-waiting]").hidden = true;
-    });
-    $$("[data-check]").forEach((b) => b.addEventListener("click", recheck));
-    const onReturn = () => {
-      if (armedAt && document.visibilityState === "visible" && Date.now() - armedAt > 1500) { armedAt = 0; recheck(); }
-    };
-    addEventListener("focus", onReturn);
-    document.addEventListener("visibilitychange", onReturn);
+    $("[data-install-link]").addEventListener("click", () => setTimeout(next, 500));
+    $$("[data-check]").forEach((b) => b.addEventListener("click", () => { store.set("ff-wait", "1"); location.reload(); }));
 
     // Start after parsing: the script's mark can land on readystatechange, after this file has run.
     function start() {

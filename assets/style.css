@@ -184,9 +184,6 @@ body::after{
 @keyframes ptr{0%,25%{transform:translate(14px,10px)} 42%{transform:translate(-20px,-2px)} 48%{transform:translate(-20px,-2px) scale(.85)} 54%,100%{transform:translate(-20px,-2px)}}
 .done-title{position:relative; display:inline-block; margin:10px 0 0 14px}
 .done-title .scribble{left:-34%; top:-62%; width:168%; height:230%}
-.wait{display:inline-flex; gap:5px; vertical-align:middle; margin-left:6px}
-.wait i{width:5px; height:5px; border-radius:50%; background:var(--red); animation:blip 1.2s infinite}
-.wait i:nth-child(2){animation-delay:.15s} .wait i:nth-child(3){animation-delay:.3s}
 @keyframes blip{0%,100%{opacity:.2; transform:translateY(0)} 40%{opacity:1; transform:translateY(-4px)}}
 
 /* ---------- Your other site: big promo block ---------- */

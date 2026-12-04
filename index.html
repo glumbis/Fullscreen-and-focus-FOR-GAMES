@@ -102,20 +102,32 @@
     </div>
 
     <div class="pane" data-pane="script">
-      <div class="mono k">Siste steg</div>
+      <div class="mono k">Nesten der</div>
       <h3>Installer <em>skriptet.</em></h3>
-      <p>En Tampermonkey-fane åpnes. Trykk <b>Installer</b> der, og kom tilbake hit. <span data-waiting hidden>Venter på deg<span class="wait"><i></i><i></i><i></i></span></span><span data-not-waiting>Siden sjekker selv.</span></p>
+      <p>En Tampermonkey-fane åpnes. Trykk <b>Installer</b> der, og kom tilbake hit.</p>
       <a class="btn solid wide" data-install-link href="#" target="_blank" rel="noopener">Installer skriptet <span class="arr ne">↗</span></a>
       <p class="hint">Ser du bare en vegg med kode? Da er ikke Tampermonkey klart. Gå tilbake ett steg.</p>
-      <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-check>Sjekk nå ↻</button></div>
+      <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button><button class="textbtn" type="button" data-next>Installert, neste →</button></div>
+    </div>
+
+    <div class="pane" data-pane="enable">
+      <div class="mono k">Siste steg</div>
+      <h3>Slå <em>på</em> skriptet.</h3>
+      <ol>
+        <li><div>Trykk på <b>Tampermonkey-ikonet</b> øverst til høyre. Ser du det ikke? Trykk på puslebrikken først.</div></li>
+        <li><div>Slå på bryteren ved <b>Always Fullscreen &amp; Focused</b>, så den blir grønn.<br>
+          <span class="toggle-demo">Always Fullscreen &amp; Focused <span class="tg"></span><svg class="ptr" viewBox="0 0 26 30" aria-hidden="true"><path d="M3 2 L3 24 L9 18 L13 28 L17 26 L13 16 L22 16 Z"/></svg></span></div></li>
+      </ol>
+      <button class="btn solid wide" type="button" data-check>Ferdig, sjekk nå <span class="arr">↻</span></button>
+      <div class="links"><button class="textbtn" type="button" data-back>← Tilbake</button></div>
     </div>
 
     <div class="pane" data-pane="missing">
       <div class="mono k">Nesten</div>
       <h3>Fant det <em>ikke</em> ennå.</h3>
-      <p>Nesten alltid er det bryteren som ikke er slått på. Sjekk den, og prøv igjen.</p>
+      <p>Nesten alltid er en bryter av: ved skriptet i Tampermonkey, eller «Tillat brukerskript» i nettleseren. Sjekk begge, og prøv igjen.</p>
       <button class="btn solid wide" type="button" data-check>Sjekk igjen <span class="arr">↻</span></button>
-      <div class="links"><button class="textbtn" type="button" data-goto="switch" data-switch-link>← Til bryteren</button><button class="textbtn" type="button" data-goto="script">Installer på nytt →</button></div>
+      <div class="links"><button class="textbtn" type="button" data-goto="enable">← Slå på skriptet</button><button class="textbtn" type="button" data-goto="switch" data-switch-link>Til nettleserbryteren</button><button class="textbtn" type="button" data-goto="script">Installer på nytt →</button></div>
     </div>
 
     <div class="pane" data-pane="done">
